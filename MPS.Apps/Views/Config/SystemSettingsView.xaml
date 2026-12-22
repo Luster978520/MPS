@@ -1,0 +1,195 @@
+﻿<UserControl x:Class="MPS.Apps.Views.SystemSettingsView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:lang="clr-namespace:MPS.Apps"
+             xmlns:conv="clr-namespace:MPS.Apps.Converters"
+             xmlns:MaterialDesign="http://materialdesigninxaml.net/winfx/xaml/themes"
+             mc:Ignorable="d"
+             d:DesignHeight="600" d:DesignWidth="900">
+    <UserControl.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <ResourceDictionary Source="pack://application:,,,/MaterialDesignThemes.Wpf;component/Themes/MaterialDesignTheme.TextBlock.xaml" />
+                <ResourceDictionary Source="pack://application:,,,/MaterialDesignThemes.Wpf;component/Themes/MaterialDesignTheme.Button.xaml" />
+            </ResourceDictionary.MergedDictionaries>
+            <conv:BusinessTypeRequiresMesConverter x:Key="RequiresMesConverter"/>
+            <Style TargetType="TextBlock" x:Key="SectionTitle">
+                <Setter Property="FontSize" Value="16"/>
+                <Setter Property="FontWeight" Value="Bold"/>
+            </Style>
+        </ResourceDictionary>
+    </UserControl.Resources>
+    <Grid Margin="16">
+        <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/></Grid.RowDefinitions>
+
+        <!-- 公共头部：标题 + 保存按钮（所有 Tab 共享） -->
+        <Grid Grid.Row="0" Margin="0,0,0,12">
+            <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+            <TextBlock Grid.Column="0" Text="{Binding [Settings_Title], Source={x:Static lang:LanguageManager.Instance}}" FontSize="24" FontWeight="Bold" VerticalAlignment="Center"/>
+            <Button Grid.Column="1" Command="{Binding SaveCommand}" Content="{Binding [Settings_Save], Source={x:Static lang:LanguageManager.Instance}}" IsEnabled="{Binding CanSave}" Style="{StaticResource MaterialDesignRaisedButton}" VerticalAlignment="Center"/>
+        </Grid>
+
+        <TabControl Grid.Row="1" MaterialDesign:ColorZoneAssist.Mode="PrimaryDark" SelectionChanged="TabControl_SelectionChanged">
+
+            <!-- 常规设置 -->
+            <TabItem Header="{Binding [Settings_TabGeneral], Source={x:Static lang:LanguageManager.Instance}}">
+                <Grid Margin="8"><Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/></Grid.RowDefinitions>
+                <StackPanel Grid.Row="0" Orientation="Horizontal" Margin="0,0,0,12">
+                    <Button Command="{Binding OpenTranslationCommand}" Content="{Binding [Settings_LanguageEditor], Source={x:Static lang:LanguageManager.Instance}}" IsEnabled="{Binding CanEditLanguage}" Style="{StaticResource MaterialDesignOutlinedButton}" Margin="0,0,8,0" VerticalAlignment="Center"/>
+                    <Button Command="{Binding ResetCommand}" Content="{Binding [Settings_Refresh], Source={x:Static lang:LanguageManager.Instance}}" IsEnabled="{Binding CanReset}" Style="{StaticResource MaterialDesignOutlinedButton}" VerticalAlignment="Center"/>
+                </StackPanel>
+                <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto"><StackPanel Orientation="Vertical">
+
+                    <MaterialDesign:Card Margin="0,0,0,12" Padding="16"><StackPanel>
+                        <StackPanel Orientation="Horizontal" Margin="0,0,0,12"><MaterialDesign:PackIcon Kind="Factory" VerticalAlignment="Center" Margin="0,0,8,0"/><TextBlock Text="{Binding [Settings_Station], Source={x:Static lang:LanguageManager.Instance}}" Style="{StaticResource SectionTitle}"/></StackPanel>
+                        <StackPanel Orientation="Horizontal" Margin="0,4"><TextBlock Text="✱" Visibility="{Binding DirtyState, Mode=OneWay, Converter={StaticResource FieldDirtyConverter}, ConverterParameter='StationName'}" Foreground="#1E90FF" FontWeight="Bold" VerticalAlignment="Center" Margin="0,0,2,0"/><TextBlock Text="{Binding [Settings_StationName], Source={x:Static lang:LanguageManager.Instance}}" VerticalAlignment="Center" Width="140"/><TextBox Text="{Binding StationName}" Width="200" IsReadOnly="{Binding PageReadOnly}" MaterialDesign:HintAssist.Hint="{Binding [Settings_StationNameHint], Source={x:Static lang:LanguageManager.Instance}}"/><MaterialDesign:PackIcon Kind="Restart" Width="16" Height="16" Foreground="#FF8C00" VerticalAlignment="Center" Margin="8,0,0,0" ToolTip="{Binding [Set_RequiresRestart], Source={x:Static lang:LanguageManager.Instance}}"/></StackPanel>
+                        <StackPanel Orientation="Horizontal" Margin="0,8,0,4"><TextBlock Text="✱" Visibility="{Binding DirtyState, Mode=OneWay, Converter={StaticResource FieldDirtyConverter}, ConverterParameter='AllowedIP'}" Foreground="#1E90FF" FontWeight="Bold" VerticalAlignment="Center" Margin="0,0,2,0"/><TextBlock Text="{Binding [Settings_AllowedIP], Source={x:Static lang:LanguageManager.Instance}}" VerticalAlignment="Center" Width="140"/><TextBox Text="{Binding AllowedIP}" Width="200" IsReadOnly="{Binding PageReadOnly}" ToolTip="{Binding [Settings_AllowedIPHint], Source={x:Static lang:LanguageManager.Instance}}" MaterialDesign:HintAssist.Hint="{Binding [Settings_AllowedIPPlaceholder], Source={x:Static lang:LanguageManager.Instance}}"/><MaterialDesign:PackIcon Kind="Restart" Width="16" Height="16" Foreground="#FF8C00" VerticalAlignment="Center" Margin="8,0,0,0" ToolTip="{Binding [Set_RequiresRestart], Source={x:Static lang:LanguageManager.Instance}}"/></StackPanel>
+                    </StackPanel></MaterialDesign:Card>
+
+                    <MaterialDesign:Card Margin="0,0,0,12" Padding="16"><StackPanel>
+                        <StackPanel Orientation="Horizontal" Margin="0,0,0,12"><MaterialDesign:PackIcon Kind="FileDocumentOutline" VerticalAlignment="Center" Margin="0,0,8,0"/><TextBlock Text="{Binding [Settings_Log], Source={x:Static lang:LanguageManager.Instance}}" Style="{StaticResource SectionTitle}"/></StackPanel>
+                        <StackPanel Orientation="Horizontal" Margin="0,4"><TextBlock Text="✱" Visibility="{Binding DirtyState, Mode=OneWay, Converter={StaticResource FieldDirtyConverter}, ConverterParameter='MesLogPath'}" Foreground="#1E90FF" FontWeight="Bold" VerticalAlignment="Center" Margin="0,0,2,0"/><TextBlock Text="{Binding [Settings_MesLogPath], Source={x:Static lang:LanguageManager.Instance}}" VerticalAlignment="Center" Width="160"/><TextBox Text="{Binding MesLogPath}" Width="300" IsReadOnly="True" Background="LightGray" VerticalAlignment="Center"/><Button Command="{Binding BrowseMesLogPathCommand}" Content="{Binding [Settings_Browse], Source={x:Static lang:LanguageManager.Instance}}" IsEnabled="{Binding CanSave}" Style="{StaticResource MaterialDesignOutlinedButton}" Margin="8,0,0,0" VerticalAlignment="Center"/></StackPanel>
+                        <StackPanel Orientation="Horizontal" Margin="0,8,0,4"><TextBlock Text="✱" Visibility="{Binding DirtyState, Mode=OneWay, Converter={StaticResource FieldDirtyConverter}, ConverterParameter='MesLogLayout'}" Foreground="#1E90FF" FontWeight="Bold" VerticalAlignment="Center" Margin="0,0,2,0"/><TextBlock Text="{Binding [Settings_MesLogLayout], Source={x:Static lang:LanguageManager.Instance}}" VerticalAlignment="Center" Width="160"/><ComboBox ItemsSource="{Binding MesLogLayoutOptions}" SelectedIndex="{Binding SelectedMesLogLayoutIndex}" Width="160" VerticalAlignment="Center" IsEnabled="{Binding CanSave}" ToolTip="{Binding [Settings_MesLogLayoutHint], Source={x:Static lang:LanguageManager.Instance}}"/></StackPanel>
+                        <StackPanel Orientation="Horizontal" Margin="0,4"><TextBlock Text="✱" Visibility="{Binding DirtyState, Mode=OneWay, Converter={StaticResource FieldDirtyConverter}, ConverterParameter='MesDataPath'}" Foreground="#1E90FF" FontWeight="Bold" VerticalAlignment="Center" Margin="0,0,2,0"/><TextBlock Text="{Binding [Settings_MesDataPath], Source={x:Static lang:LanguageManager.Instance}}" VerticalAlignment="Center" Width="160"/><TextBox Text="{Binding MesDataPath}" Width="300" IsReadOnly="True" Background="LightGray" VerticalAlignment="Center"/><Button Command="{Binding BrowseMesDataPathCommand}" Content="{Binding [Settings_Browse], Source={x:Static lang:LanguageManager.Instance}}" IsEnabled="{Binding CanSave}" Style="{StaticResource MaterialDesignOutlinedButton}" Margin="8,0,0,0" VerticalAlignment="Center"/></StackPanel>
+                        <StackPanel Orientation="Horizontal" Margin="0,8,0,4"><TextBlock Text="✱" Visibility="{Binding DirtyState, Mode=OneWay, Converter={StaticResource FieldDirtyConverter}, ConverterParameter='RunLogPath'}" Foreground="#1E90FF" FontWeight="Bold" VerticalAlignment="Center" Margin="0,0,2,0"/><TextBlock Text="{Binding [Settings_RunLogPath], Source={x:Static lang:LanguageManager.Instance}}" VerticalAlignment="Center" Width="160"/><TextBox Text="{Binding RunLogPath}" Width="300" IsReadOnly="True" Background="LightGray" VerticalAlignment="Center"/><Button Command="{Binding BrowseRunLogPathCommand}" Content="{Binding [Settings_Browse], Source={x:Static lang:LanguageManager.Instance}}" IsEnabled="{Binding CanSave}" Style="{StaticResource MaterialDesignOutlinedButton}" Margin="8,0,0,0" VerticalAlignment="Center"/></StackPanel>
+                        <StackPanel Orientation="Horizontal" Margin="0,8,0,4"><TextBlock Text="✱" Visibility="{Binding DirtyState, Mode=OneWay, Converter={StaticResource FieldDirtyConverter}, ConverterParameter='MesLogRetentionDays'}" Foreground="#1E90FF" FontWeight="Bold" VerticalAlignment="Center" Margin="0,0,2,0"/><TextBlock Text="{Binding [Settings_MesLogRetention], Source={x:Static lang:LanguageManager.Instance}}" VerticalAlignment="Center" Width="160"/><TextBox Text="{Binding MesLogRetentionDays}" Width="80" IsReadOnly="{Binding PageReadOnly}" MaterialDesign:HintAssist.Hint="{Binding [Settings_Day], Source={x:Static lang:LanguageManager.Instance}}"/><TextBlock Text="{Binding [Settings_Day], Source={x:Static lang:LanguageManager.Instance}}" VerticalAlignment="Center" Margin="8,0,0,0"/></StackPanel>
+                        <StackPanel Orientation="Horizontal" Margin="0,8,0,4"><TextBlock Text="✱" Visibility="{Binding DirtyState, Mode=OneWay, Converter={StaticResource FieldDirtyConverter}, ConverterParameter='RunLogRetentionDays'}" Foreground="#1E90FF" FontWeight="Bold" VerticalAlignment="Center" Margin="0,0,2,0"/><TextBlock Text="{Binding [Settings_RunLogRetention], Source={x:Static lang:LanguageManager.Instance}}" VerticalAlignment="Center" Width="160"/><TextBox Text="{Binding RunLogRetentionDays}" Width="80" IsReadOnly="{Binding PageReadOnly}" MaterialDesign:HintAssist.Hint="{Binding [Settings_Day], Source={x:Static lang:LanguageManager.Instance}}"/><TextBlock Text="{Binding [Settings_Day], Source={x:Static lang:LanguageManager.Instance}}" VerticalAlignment="Center" Margin="8,0,0,0"/></StackPanel>
+                        <StackPanel Orientation="Horizontal" Margin="0,8,0,4"><TextBlock Text="✱" Visibility="{Binding DirtyState, Mode=OneWay, Converter={StaticResource FieldDirtyConverter}, ConverterParameter='LogFileLanguage'}" Foreground="#1E90FF" FontWeight="Bold" VerticalAlignment="Center" Margin="0,0,2,0"/><TextBlock Text="{Binding [Settings_LogFileLanguage], Source={x:Static lang:LanguageManager.Instance}}" VerticalAlignment="Center" Width="160"/><ComboBox SelectedItem="{Binding LogFileLanguage}" ItemsSource="{Binding LogFileLanguageOptions}" Width="120" VerticalAlignment="Center" IsEnabled="{Binding CanSave}" ToolTip="{Binding [Settings_LogFileLanguageHint], Source={x:Static lang:LanguageManager.Instance}}"/></StackPanel>
+                    </StackPanel></MaterialDesign:Card>
+
+                    <MaterialDesign:Card Margin="0,0,0,12" Padding="16"><StackPanel>
+                        <StackPanel Orientation="Horizontal" Margin="0,0,0,12"><MaterialDesign:PackIcon Kind="AccountClock" VerticalAlignment="Center" Margin="0,0,8,0"/><TextBlock Text="{Binding [Settings_User], Source={x:Static lang:LanguageManager.Instance}}" Style="{StaticResource SectionTitle}"/></StackPanel>
+                        <StackPanel Orientation="Horizontal" Margin="0,4"><TextBlock Text="✱" Visibility="{Binding DirtyState, Mode=OneWay, Converter={StaticResource FieldDirtyConverter}, ConverterParameter='AutoLogoutSeconds'}" Foreground="#1E90FF" FontWeight="Bold" VerticalAlignment="Center" Margin="0,0,2,0"/><TextBlock Text="{Binding [Settings_AutoLogout], Source={x:Static lang:LanguageManager.Instance}}" VerticalAlignment="Center" Width="140"/><TextBox Text="{Binding AutoLogoutSeconds}" Width="80" IsReadOnly="{Binding PageReadOnly}" MaterialDesign:HintAssist.Hint="{Binding [Settings_Second], Source={x:Static lang:LanguageManager.Instance}}"/><TextBlock Text="{Binding [Settings_Second], Source={x:Static lang:LanguageManager.Instance}}" VerticalAlignment="Center" Margin="8,0,0,0"/><TextBlock Text="{Binding [Settings_AutoLogoutHint], Source={x:Static lang:LanguageManager.Instance}}" VerticalAlignment="Center" Margin="16,0,0,0" Opacity="0.5" FontSize="12"/></StackPanel>
+                        <StackPanel Orientation="Horizontal" Margin="0,8,0,4"><TextBlock Text="✱" Visibility="{Binding DirtyState, Mode=OneWay, Converter={StaticResource FieldDirtyConverter}, ConverterParameter='AuthSource'}" Foreground="#1E90FF" FontWeight="Bold" VerticalAlignment="Center" Margin="0,0,2,0"/><TextBlock Text="{Binding [Settings_AuthSource], Source={x:Static lang:LanguageManager.Instance}}" VerticalAlignment="Center" Width="140"/><ComboBox SelectedItem="{Binding AuthSource}" ItemsSource="{Binding AuthSourceOptions}" Width="120" VerticalAlignment="Center" IsEnabled="{Binding CanSave}" ToolTip="{Binding [Settings_AuthSourceHint], Source={x:Static lang:LanguageManager.Instance}}"/></StackPanel>
+                    </StackPanel></MaterialDesign:Card>
+
+                    <MaterialDesign:Card Margin="0,0,0,12" Padding="16"><StackPanel>
+                        <StackPanel Orientation="Horizontal" Margin="0,0,0,12"><MaterialDesign:PackIcon Kind="Database" VerticalAlignment="Center" Margin="0,0,8,0"/><TextBlock Text="{Binding [Settings_Database], Source={x:Static lang:LanguageManager.Instance}}" Style="{StaticResource SectionTitle}"/></StackPanel>
+                        <StackPanel Orientation="Horizontal" Margin="0,4"><TextBlock Text="✱" Visibility="{Binding DirtyState, Mode=OneWay, Converter={StaticResource FieldDirtyConverter}, ConverterParameter='DataRetentionDays'}" Foreground="#1E90FF" FontWeight="Bold" VerticalAlignment="Center" Margin="0,0,2,0"/><TextBlock Text="{Binding [Settings_DataRetention], Source={x:Static lang:LanguageManager.Instance}}" VerticalAlignment="Center" Width="150"/><TextBox Text="{Binding DataRetentionDays}" Width="70" IsReadOnly="{Binding PageReadOnly}" MaterialDesign:HintAssist.Hint="{Binding [Settings_Day], Source={x:Static lang:LanguageManager.Instance}}"/></StackPanel>
+                        <StackPanel Orientation="Horizontal" Margin="0,8,0,4"><TextBlock Text="✱" Visibility="{Binding DirtyState, Mode=OneWay, Converter={StaticResource FieldDirtyConverter}, ConverterParameter='MigrateTriggerDays'}" Foreground="#1E90FF" FontWeight="Bold" VerticalAlignment="Center" Margin="0,0,2,0"/><TextBlock Text="{Binding [Settings_MigrateTrigger], Source={x:Static lang:LanguageManager.Instance}}" VerticalAlignment="Center" Width="150"/><TextBox Text="{Binding MigrateTriggerDays}" Width="70" IsReadOnly="{Binding PageReadOnly}" MaterialDesign:HintAssist.Hint="{Binding [Settings_Day], Source={x:Static lang:LanguageManager.Instance}}"/></StackPanel>
+                        <StackPanel Orientation="Horizontal" Margin="0,8,0,4"><TextBlock Text="✱" Visibility="{Binding DirtyState, Mode=OneWay, Converter={StaticResource FieldDirtyConverter}, ConverterParameter='DeleteTriggerDays'}" Foreground="#1E90FF" FontWeight="Bold" VerticalAlignment="Center" Margin="0,0,2,0"/><TextBlock Text="{Binding [Settings_DeleteTrigger], Source={x:Static lang:LanguageManager.Instance}}" VerticalAlignment="Center" Width="150"/><TextBox Text="{Binding DeleteTriggerDays}" Width="70" IsReadOnly="{Binding PageReadOnly}" MaterialDesign:HintAssist.Hint="{Binding [Settings_Day], Source={x:Static lang:LanguageManager.Instance}}"/><TextBlock Text="{Binding [Settings_DeleteTriggerHint], Source={x:Static lang:LanguageManager.Instance}}" VerticalAlignment="Center" Margin="10,0,0,0" Opacity="0.5" FontSize="12"/></StackPanel>
+                        <StackPanel Orientation="Horizontal" Margin="0,8,0,4"><TextBlock Text="✱" Visibility="{Binding DirtyState, Mode=OneWay, Converter={StaticResource FieldDirtyConverter}, ConverterParameter='ColdRetentionDays'}" Foreground="#1E90FF" FontWeight="Bold" VerticalAlignment="Center" Margin="0,0,2,0"/><TextBlock Text="{Binding [Settings_ColdRetention], Source={x:Static lang:LanguageManager.Instance}}" VerticalAlignment="Center" Width="150"/><TextBox Text="{Binding ColdRetentionDays}" Width="70" IsReadOnly="{Binding PageReadOnly}" MaterialDesign:HintAssist.Hint="{Binding [Settings_Day], Source={x:Static lang:LanguageManager.Instance}}"/><TextBlock Text="{Binding [Settings_ColdRetentionHint], Source={x:Static lang:LanguageManager.Instance}}" VerticalAlignment="Center" Margin="10,0,0,0" Opacity="0.5" FontSize="12"/></StackPanel>
+                        <StackPanel Orientation="Horizontal" Margin="0,8,0,4"><TextBlock Text="✱" Visibility="{Binding DirtyState, Mode=OneWay, Converter={StaticResource FieldDirtyConverter}, ConverterParameter='OperationLogRetentionDays'}" Foreground="#1E90FF" FontWeight="Bold" VerticalAlignment="Center" Margin="0,0,2,0"/><TextBlock Text="{Binding [Settings_OperationLogRetention], Source={x:Static lang:LanguageManager.Instance}}" VerticalAlignment="Center" Width="150"/><TextBox Text="{Binding OperationLogRetentionDays}" Width="70" IsReadOnly="{Binding PageReadOnly}" MaterialDesign:HintAssist.Hint="{Binding [Settings_Day], Source={x:Static lang:LanguageManager.Instance}}"/><TextBlock Text="{Binding [Settings_OperationLogRetentionHint], Source={x:Static lang:LanguageManager.Instance}}" VerticalAlignment="Center" Margin="10,0,0,0" Opacity="0.5" FontSize="12"/></StackPanel>
+                        <StackPanel Orientation="Horizontal" Margin="0,8,0,4"><TextBlock Text="✱" Visibility="{Binding DirtyState, Mode=OneWay, Converter={StaticResource FieldDirtyConverter}, ConverterParameter='CleanupTime'}" Foreground="#1E90FF" FontWeight="Bold" VerticalAlignment="Center" Margin="0,0,2,0"/><TextBlock Text="{Binding [Settings_CleanupHour], Source={x:Static lang:LanguageManager.Instance}}" VerticalAlignment="Center" Width="150"/><ComboBox ItemsSource="{Binding CleanupTimeOptions}" SelectedItem="{Binding CleanupTime}" Width="90" VerticalAlignment="Center" IsEnabled="{Binding CanSave}"/><TextBlock Text="{Binding [Settings_CleanupHint], Source={x:Static lang:LanguageManager.Instance}}" VerticalAlignment="Center" Margin="10,0,0,0" Opacity="0.5" FontSize="12"/></StackPanel>
+                        <StackPanel Orientation="Horizontal" Margin="0,8,0,4"><TextBlock Text="✱" Visibility="{Binding DirtyState, Mode=OneWay, Converter={StaticResource FieldDirtyConverter}, ConverterParameter='ExportPath'}" Foreground="#1E90FF" FontWeight="Bold" VerticalAlignment="Center" Margin="0,0,2,0"/><TextBlock Text="{Binding [Settings_ExportPath], Source={x:Static lang:LanguageManager.Instance}}" VerticalAlignment="Center" Width="150"/><TextBox Text="{Binding ExportPath}" Width="250" IsReadOnly="True" Background="LightGray" VerticalAlignment="Center"/><Button Command="{Binding BrowseExportPathCommand}" Content="{Binding [Settings_Browse], Source={x:Static lang:LanguageManager.Instance}}" IsEnabled="{Binding CanSave}" Style="{StaticResource MaterialDesignOutlinedButton}" Margin="8,0,0,0" VerticalAlignment="Center"/></StackPanel>
+                        <Separator Margin="0,14,0,12"/>
+                        <!-- 备份：路径 + 立即备份 放在一起 -->
+                        <StackPanel Orientation="Horizontal" Margin="0,0,0,4"><TextBlock Text="{Binding [Settings_BackupPath], Source={x:Static lang:LanguageManager.Instance}}" VerticalAlignment="Center" Width="150"/><TextBox Text="{Binding BackupPath}" Width="250" IsReadOnly="True" Background="LightGray" VerticalAlignment="Center"/><Button Command="{Binding BrowseBackupPathCommand}" Content="{Binding [Settings_Browse], Source={x:Static lang:LanguageManager.Instance}}" IsEnabled="{Binding CanSave}" Style="{StaticResource MaterialDesignOutlinedButton}" Margin="8,0,0,0" VerticalAlignment="Center"/><Button Command="{Binding BackupCommand}" Content="{Binding [Settings_Backup], Source={x:Static lang:LanguageManager.Instance}}" IsEnabled="{Binding CanBackup}" Style="{StaticResource MaterialDesignRaisedButton}" Margin="12,0,0,0" VerticalAlignment="Center"/></StackPanel>
+                        <!-- 备份进度：仅在备份进行中显示，0-100 为实时百分比，无法预估时退化为不确定进度 -->
+                        <StackPanel Orientation="Horizontal" Margin="0,8,0,0" Visibility="{Binding IsBackingUp, Converter={StaticResource BoolToVis}}">
+                            <TextBlock Text="{Binding [Settings_BackupProgress], Source={x:Static lang:LanguageManager.Instance}}" VerticalAlignment="Center" Width="150"/>
+                            <ProgressBar Width="410" Height="8" VerticalAlignment="Center"
+                                         Minimum="0" Maximum="100"
+                                         Value="{Binding BackupPercent, Mode=OneWay}"
+                                         IsIndeterminate="{Binding IsBackupProgressIndeterminate, Mode=OneWay}"
+                                         Style="{StaticResource MaterialDesignLinearProgressBar}"/>
+                            <TextBlock Text="{Binding BackupPercent, StringFormat={}{0}%}" VerticalAlignment="Center" Margin="8,0,0,0" MinWidth="40"
+                                       Visibility="{Binding IsBackupProgressIndeterminate, Converter={StaticResource InverseBoolToVis}}"/>
+                        </StackPanel>
+                        <TextBlock Text="{Binding DiskSpaceInfo}" Foreground="Red" VerticalAlignment="Center" Opacity="0.6" FontSize="12"/>
+                    </StackPanel></MaterialDesign:Card>
+
+                    <MaterialDesign:Card Margin="0,0,0,12" Padding="16"><StackPanel>
+                        <StackPanel Orientation="Horizontal" Margin="0,0,0,12"><MaterialDesign:PackIcon Kind="CogOutline" VerticalAlignment="Center" Margin="0,0,8,0"/><TextBlock Text="{Binding [Settings_SimulationTitle], Source={x:Static lang:LanguageManager.Instance}}" Style="{StaticResource SectionTitle}"/></StackPanel>
+                        <StackPanel Orientation="Horizontal" Margin="0,4">
+                            <TextBlock Text="✱" Visibility="{Binding DirtyState, Mode=OneWay, Converter={StaticResource FieldDirtyConverter}, ConverterParameter='PlcProtocol'}" Foreground="#1E90FF" FontWeight="Bold" VerticalAlignment="Center" Margin="0,0,2,0"/><TextBlock Text="{Binding [Settings_PlcProtocol], Source={x:Static lang:LanguageManager.Instance}}" VerticalAlignment="Center" Width="160" Opacity="0.8"/>
+                            <ComboBox SelectedItem="{Binding PlcProtocol}" ItemsSource="{Binding PlcProtocolOptions}" Width="220" VerticalAlignment="Center" IsEnabled="{Binding CanSave}" ToolTip="{Binding [Settings_PlcProtocolHint], Source={x:Static lang:LanguageManager.Instance}}"/>
+                        </StackPanel>
+                        <StackPanel Orientation="Horizontal" Margin="0,4">
+                            <TextBlock Text="✱" Visibility="{Binding DirtyState, Mode=OneWay, Converter={StaticResource FieldDirtyConverter}, ConverterParameter='PlcSimulationEnabled'}" Foreground="#1E90FF" FontWeight="Bold" VerticalAlignment="Center" Margin="0,0,2,0"/><TextBlock Text="{Binding [Settings_PlcSimulation], Source={x:Static lang:LanguageManager.Instance}}" VerticalAlignment="Center" Width="160" Opacity="0.8"/>
+                            <ToggleButton IsChecked="{Binding PlcSimulationEnabled}" IsEnabled="{Binding CanSave}" Style="{StaticResource MaterialDesignSwitchToggleButton}" VerticalAlignment="Center" Margin="4,0,24,0"/>
+                            <TextBlock Text="✱" Visibility="{Binding DirtyState, Mode=OneWay, Converter={StaticResource FieldDirtyConverter}, ConverterParameter='MesSimulationEnabled'}" Foreground="#1E90FF" FontWeight="Bold" VerticalAlignment="Center" Margin="0,0,2,0"/><TextBlock Text="{Binding [Settings_MesSimulation], Source={x:Static lang:LanguageManager.Instance}}" VerticalAlignment="Center" Width="160" Opacity="0.8"/>
+                            <ToggleButton IsChecked="{Binding MesSimulationEnabled}" IsEnabled="{Binding CanSave}" Style="{StaticResource MaterialDesignSwitchToggleButton}" VerticalAlignment="Center" Margin="4,0,0,0"/>
+                        </StackPanel>
+                        <StackPanel Orientation="Horizontal" Margin="0,14,0,0">
+                            <TextBlock Text="✱" Visibility="{Binding DirtyState, Mode=OneWay, Converter={StaticResource FieldDirtyConverter}, ConverterParameter='MesSimulationNgRate'}" Foreground="#1E90FF" FontWeight="Bold" VerticalAlignment="Center" Margin="0,0,2,0"/><TextBlock Text="{Binding [Settings_MesNgRate], Source={x:Static lang:LanguageManager.Instance}}" VerticalAlignment="Center" Width="160" Opacity="0.8"/>
+                            <Slider Minimum="0" Maximum="100" Value="{Binding MesSimulationNgRate}" IsEnabled="{Binding CanSave}" Width="260" VerticalAlignment="Center" Margin="4,0,12,0" TickFrequency="5" IsSnapToTickEnabled="True"/>
+                            <TextBlock Text="{Binding MesSimulationNgRate, StringFormat={}{0:0}%}" VerticalAlignment="Center" Width="50" FontWeight="Bold"/>
+                        </StackPanel>
+                        <TextBlock Text="{Binding [Settings_SimulationHint], Source={x:Static lang:LanguageManager.Instance}}" Opacity="0.5" FontSize="12" Margin="0,8,0,0" TextWrapping="Wrap"/>
+                    </StackPanel></MaterialDesign:Card>
+
+                    <MaterialDesign:Card Margin="0,0,0,12" Padding="16"><StackPanel>
+                        <StackPanel Orientation="Horizontal" Margin="0,0,0,12"><MaterialDesign:PackIcon Kind="ClockOutline" VerticalAlignment="Center" Margin="0,0,8,0"/><TextBlock Text="{Binding [Settings_Shift], Source={x:Static lang:LanguageManager.Instance}}" Style="{StaticResource SectionTitle}"/></StackPanel>
+                        <StackPanel Orientation="Horizontal" Margin="0,4"><TextBlock Text="✱" Visibility="{Binding DirtyState, Mode=OneWay, Converter={StaticResource FieldDirtyConverter}, ConverterParameter='MorningShiftStart'}" Foreground="#1E90FF" FontWeight="Bold" VerticalAlignment="Center" Margin="0,0,2,0"/><TextBlock Text="{Binding [Settings_MorningShift], Source={x:Static lang:LanguageManager.Instance}}" VerticalAlignment="Center" Width="140"/><ComboBox SelectedItem="{Binding MorningShiftStart}" ItemsSource="{Binding ShiftTimeOptions}" Width="100" IsEnabled="{Binding CanSave}"/></StackPanel>
+                        <StackPanel Orientation="Horizontal" Margin="0,8,0,4"><TextBlock Text="{Binding [Settings_EveningShift], Source={x:Static lang:LanguageManager.Instance}}" VerticalAlignment="Center" Width="140"/><ComboBox SelectedItem="{Binding EveningShiftStart}" ItemsSource="{Binding ShiftTimeOptions}" Width="100" IsHitTestVisible="False" Background="{x:Static SystemColors.ControlLightBrush}" ToolTip="{Binding [Settings_EveningShiftHint], Source={x:Static lang:LanguageManager.Instance}}"/></StackPanel>
+                    </StackPanel></MaterialDesign:Card>
+                    <MaterialDesign:Card Margin="0,0,0,12" Padding="16"><StackPanel>
+                        <StackPanel Orientation="Horizontal" Margin="0,0,0,12"><MaterialDesign:PackIcon Kind="ViewDashboardOutline" VerticalAlignment="Center" Margin="0,0,8,0"/><TextBlock Text="{Binding [Settings_LayoutTitle], Source={x:Static lang:LanguageManager.Instance}}" Style="{StaticResource SectionTitle}"/><MaterialDesign:PackIcon Kind="Restart" Width="16" Height="16" Foreground="#FF8C00" VerticalAlignment="Center" Margin="8,0,0,0" ToolTip="{Binding [Set_RequiresRestart], Source={x:Static lang:LanguageManager.Instance}}"/></StackPanel>
+                        <TextBlock Text="{Binding [Settings_LayoutHint], Source={x:Static lang:LanguageManager.Instance}}" Opacity="0.6" FontSize="12" TextWrapping="Wrap" Margin="0,0,0,8"/>
+                        <StackPanel Orientation="Horizontal" Margin="0,0,0,4"><TextBlock Text="✱" Visibility="{Binding DirtyState, Mode=OneWay, Converter={StaticResource FieldDirtyConverter}, ConverterParameter='PageToggles'}" Foreground="#1E90FF" FontWeight="Bold" VerticalAlignment="Center" Margin="0,0,2,0"/>
+                            <ItemsControl ItemsSource="{Binding PageToggles}">
+                                <ItemsControl.ItemsPanel><ItemsPanelTemplate><WrapPanel Orientation="Horizontal"/></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                                <ItemsControl.ItemTemplate><DataTemplate>
+                                    <StackPanel Orientation="Horizontal" Margin="0,4,24,4">
+                                        <CheckBox IsChecked="{Binding IsEnabled}" IsHitTestVisible="{Binding IsDefault, Converter={StaticResource InverseBoolToVis}}" IsEnabled="{Binding DataContext.CanSave, RelativeSource={RelativeSource AncestorType=ItemsControl}}" MaterialDesign:CheckBoxAssist.CheckBoxSize="16" VerticalAlignment="Center"/>
+                                        <MaterialDesign:PackIcon Kind="{Binding Icon}" Width="16" Height="16" VerticalAlignment="Center" Margin="4,0,6,0" Opacity="0.75"/>
+                                        <TextBlock Text="{Binding Title}" VerticalAlignment="Center"/>
+                                        <TextBlock Text="{Binding [Settings_LayoutAlwaysOn], Source={x:Static lang:LanguageManager.Instance}}" Visibility="{Binding DefaultBadgeVisibility}" Opacity="0.45" FontSize="11" VerticalAlignment="Center" Margin="6,0,0,0"/>
+                                    </StackPanel>
+                                </DataTemplate></ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </StackPanel>
+                    </StackPanel></MaterialDesign:Card>
+                </StackPanel></ScrollViewer>
+                </Grid>
+            </TabItem>
+
+            <!-- 业务配置 -->
+            <TabItem Header="{Binding [Settings_TabBusiness], Source={x:Static lang:LanguageManager.Instance}}"><Grid Margin="8"><Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="*"/></Grid.RowDefinitions>
+                <Border Grid.Row="0" Background="#FFF3E0" BorderBrush="#FFB74D" BorderThickness="1" CornerRadius="4" Padding="12,8" Margin="0,0,0,8">
+                    <StackPanel Orientation="Horizontal">
+                        <MaterialDesign:PackIcon Kind="Restart" Width="18" Height="18" Foreground="#FF8C00" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                        <TextBlock Text="{Binding [Set_BusinessNeedsRestart], Source={x:Static lang:LanguageManager.Instance}}" TextWrapping="Wrap" VerticalAlignment="Center"/>
+                    </StackPanel>
+                </Border>
+                <StackPanel Grid.Row="1" Orientation="Horizontal" Margin="0,0,0,8">
+                    <Button Command="{Binding AddRowCommand}" Content="{Binding [Settings_Add], Source={x:Static lang:LanguageManager.Instance}}" IsEnabled="{Binding CanSave}" Style="{StaticResource MaterialDesignRaisedButton}" Margin="0,0,8,0"/>
+                    <Button Command="{Binding RemoveRowCommand}" CommandParameter="{Binding SelectedRow}" Content="{Binding [Settings_DeleteSel], Source={x:Static lang:LanguageManager.Instance}}" IsEnabled="{Binding CanSave}" Style="{StaticResource MaterialDesignOutlinedButton}" Margin="0,0,8,0"/>
+                    <Button Command="{Binding RefreshBusinessConfigsCommand}" Content="{Binding [Settings_Refresh], Source={x:Static lang:LanguageManager.Instance}}" Style="{StaticResource MaterialDesignOutlinedButton}" Margin="0,0,8,0"/>
+                    <TextBlock Text="✱" Visibility="{Binding DirtyState, Mode=OneWay, Converter={StaticResource FieldDirtyConverter}, ConverterParameter='ConfigRowsDirty'}" Foreground="#1E90FF" FontWeight="Bold" VerticalAlignment="Center" Margin="8,0,0,0"/>
+                </StackPanel>
+                <DataGrid Grid.Row="2" x:Name="ConfigDataGrid" ItemsSource="{Binding ConfigRows}" SelectedItem="{Binding SelectedRow}" CellEditEnding="ConfigDataGrid_CellEditEnding" AutoGenerateColumns="False" CanUserAddRows="False" CanUserDeleteRows="False" CanUserReorderColumns="False" CanUserResizeColumns="True" SelectionUnit="FullRow" SelectionMode="Single" HeadersVisibility="Column" IsReadOnly="{Binding PageReadOnly}" MaterialDesign:DataGridAssist.CellPadding="12 6" MaterialDesign:DataGridAssist.ColumnHeaderPadding="12">
+                    <DataGrid.Columns>
+                        <DataGridTemplateColumn Header="{Binding [Settings_ConfigFile], Source={x:Static lang:LanguageManager.Instance}}" Width="Auto" MinWidth="120">
+                            <DataGridTemplateColumn.CellTemplate><DataTemplate><TextBlock Text="{Binding ConfigFile}" VerticalAlignment="Center" Margin="8,0"/></DataTemplate></DataGridTemplateColumn.CellTemplate>
+                            <DataGridTemplateColumn.CellEditingTemplate><DataTemplate><ComboBox IsSynchronizedWithCurrentItem="False" ItemsSource="{Binding DataContext.ConfigFiles, RelativeSource={RelativeSource AncestorType=DataGrid}}" SelectedItem="{Binding ConfigFile, UpdateSourceTrigger=PropertyChanged}" SelectionChanged="ConfigCell_SelectionChanged" Margin="4,0"/></DataTemplate></DataGridTemplateColumn.CellEditingTemplate>
+                        </DataGridTemplateColumn>
+                        <DataGridTemplateColumn Header="{Binding [Settings_BusinessType], Source={x:Static lang:LanguageManager.Instance}}" Width="Auto" MinWidth="120" CanUserSort="False">
+                            <DataGridTemplateColumn.CellTemplate><DataTemplate><TextBlock Text="{Binding BusinessType}" VerticalAlignment="Center" Margin="8,0"/></DataTemplate></DataGridTemplateColumn.CellTemplate>
+                            <DataGridTemplateColumn.CellEditingTemplate><DataTemplate><ComboBox IsSynchronizedWithCurrentItem="False" ItemsSource="{Binding DataContext.BusinessTypes, RelativeSource={RelativeSource AncestorType=DataGrid}}" SelectedItem="{Binding BusinessType, UpdateSourceTrigger=PropertyChanged}" SelectionChanged="ConfigCell_SelectionChanged" Margin="4,0"/></DataTemplate></DataGridTemplateColumn.CellEditingTemplate>
+                        </DataGridTemplateColumn>
+                        <DataGridTemplateColumn Header="{Binding [Settings_MesInterfaceLib], Source={x:Static lang:LanguageManager.Instance}}" Width="Auto" MinWidth="120" CanUserSort="False">
+                            <DataGridTemplateColumn.CellTemplate><DataTemplate>
+    <TextBlock VerticalAlignment="Center" Margin="8,0">
+        <TextBlock.Style>
+            <Style TargetType="TextBlock">
+                <Setter Property="Text" Value="{Binding MesInterfaceLib}"/>
+                <Style.Triggers>
+                    <DataTrigger Binding="{Binding BusinessType, Converter={StaticResource RequiresMesConverter}, ConverterParameter=invert}" Value="True">
+                        <Setter Property="Text" Value="—（本工序不调用 MES）"/>
+                        <Setter Property="Foreground" Value="Gray"/>
+                    </DataTrigger>
+                </Style.Triggers>
+            </Style>
+        </TextBlock.Style>
+    </TextBlock>
+</DataTemplate></DataGridTemplateColumn.CellTemplate>
+                            <DataGridTemplateColumn.CellEditingTemplate><DataTemplate><ComboBox IsSynchronizedWithCurrentItem="False" ItemsSource="{Binding DataContext.MesInterfaceLibs, RelativeSource={RelativeSource AncestorType=DataGrid}}" SelectedItem="{Binding MesInterfaceLib, UpdateSourceTrigger=PropertyChanged}" SelectionChanged="ConfigCell_SelectionChanged" Margin="4,0"/></DataTemplate></DataGridTemplateColumn.CellEditingTemplate>
+                        </DataGridTemplateColumn>
+                        <DataGridTemplateColumn Header="{Binding [Settings_FunctionName], Source={x:Static lang:LanguageManager.Instance}}" Width="Auto" MinWidth="120" CanUserSort="False">
+    <DataGridTemplateColumn.CellTemplate><DataTemplate><TextBlock Text="{Binding FunctionName}" VerticalAlignment="Center" Margin="8,0"/></DataTemplate></DataGridTemplateColumn.CellTemplate>
+    <DataGridTemplateColumn.CellEditingTemplate><DataTemplate><TextBox Text="{Binding FunctionName, UpdateSourceTrigger=PropertyChanged}" Margin="4,0"/></DataTemplate></DataGridTemplateColumn.CellEditingTemplate>
+</DataGridTemplateColumn>
+                        <DataGridTemplateColumn Header="{Binding [Settings_Step], Source={x:Static lang:LanguageManager.Instance}}" Width="Auto" MinWidth="80" CanUserSort="False">
+                            <DataGridTemplateColumn.CellTemplate><DataTemplate><TextBlock Text="{Binding Step}" VerticalAlignment="Center" Margin="8,0"/></DataTemplate></DataGridTemplateColumn.CellTemplate>
+                            <DataGridTemplateColumn.CellEditingTemplate><DataTemplate><ComboBox IsSynchronizedWithCurrentItem="False" ItemsSource="{Binding DataContext.StepOptions, RelativeSource={RelativeSource AncestorType=DataGrid}}" SelectedItem="{Binding Step, UpdateSourceTrigger=PropertyChanged}" SelectionChanged="ConfigCell_SelectionChanged" Margin="4,0"/></DataTemplate></DataGridTemplateColumn.CellEditingTemplate>
+                        </DataGridTemplateColumn>
+                    </DataGrid.Columns>
+                </DataGrid>
+            </Grid></TabItem>
+        </TabControl>
+    </Grid>
+</UserControl>

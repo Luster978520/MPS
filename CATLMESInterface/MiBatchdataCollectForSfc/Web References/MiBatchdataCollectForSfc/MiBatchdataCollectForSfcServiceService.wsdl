@@ -1,0 +1,119 @@
+<?xml version="1.0" encoding="utf-8"?>
+<wsdl:definitions xmlns:tns="http://machineintegration.ws.atlmes.com/" targetNamespace="http://machineintegration.ws.atlmes.com/" xmlns:wsdl="http://schemas.xmlsoap.org/wsdl/">
+  <wsdl:types>
+    <xs:schema targetNamespace="http://www.sap.com/me/datacollection" version="1.0" xmlns:xs="http://www.w3.org/2001/XMLSchema">
+      <xs:simpleType name="ParameterDataType">
+        <xs:restriction base="xs:string">
+          <xs:enumeration value="NUMBER" />
+          <xs:enumeration value="TEXT" />
+          <xs:enumeration value="FORMULA" />
+          <xs:enumeration value="BOOLEAN" />
+        </xs:restriction>
+      </xs:simpleType>
+    </xs:schema>
+    <xs:schema xmlns:ns1="http://www.sap.com/me/datacollection" targetNamespace="http://machineintegration.ws.atlmes.com/" version="1.0" xmlns:xs="http://www.w3.org/2001/XMLSchema">
+      <xs:import namespace="http://www.sap.com/me/datacollection" />
+      <xs:element name="batchdataCollect" type="tns:batchdataCollect" />
+      <xs:element name="batchdataCollectResponse" type="tns:batchdataCollectResponse" />
+      <xs:element name="miBatchdataCollectForSfcRequest" type="tns:miBatchdataCollectForSfcRequest" />
+      <xs:element name="miBatchdataCollectForSfcResponse" type="tns:MiBatchdataCollectForSfcResponse" />
+      <xs:element name="parametricData" type="tns:parametricData" />
+      <xs:element name="sfcObj" type="tns:sfcObj" />
+      <xs:complexType name="batchdataCollect">
+        <xs:sequence>
+          <xs:element minOccurs="0" name="MiBatchdataCollectForSfcRequest" type="tns:miBatchdataCollectForSfcRequest" />
+        </xs:sequence>
+      </xs:complexType>
+      <xs:complexType name="miBatchdataCollectForSfcRequest">
+        <xs:sequence>
+          <xs:element name="site" type="xs:string" />
+          <xs:element name="dcGroup" type="xs:string" />
+          <xs:element minOccurs="0" default="#" name="dcGroupRevision" type="xs:string" />
+          <xs:element name="operation" type="xs:string" />
+          <xs:element minOccurs="0" default="#" name="operationRevision" type="xs:string" />
+          <xs:element name="resource" type="xs:string" />
+          <xs:element name="usageSeq" type="xs:string" />
+          <xs:element name="user" type="xs:string" />
+          <xs:element name="modeProcessSfc" type="tns:dataCollectForModeProcessSfc" />
+          <xs:element maxOccurs="unbounded" name="SfcArray" type="tns:sfcObj" />
+        </xs:sequence>
+      </xs:complexType>
+      <xs:complexType name="sfcObj">
+        <xs:sequence>
+          <xs:element name="sfc" type="xs:string" />
+          <xs:element maxOccurs="unbounded" name="parametricDataArray" type="tns:parametricData" />
+          <xs:element minOccurs="0" maxOccurs="unbounded" name="ncCodeArray" type="tns:ncCodeData" />
+        </xs:sequence>
+      </xs:complexType>
+      <xs:complexType name="parametricData">
+        <xs:sequence>
+          <xs:element name="name" type="xs:string" />
+          <xs:element name="value" type="xs:string" />
+          <xs:element name="dataType" type="ns1:ParameterDataType" />
+        </xs:sequence>
+      </xs:complexType>
+      <xs:complexType name="ncCodeData">
+        <xs:sequence>
+          <xs:element name="hasNc" type="xs:boolean" />
+          <xs:element minOccurs="0" name="ncCode" type="xs:string" />
+        </xs:sequence>
+      </xs:complexType>
+      <xs:complexType name="batchdataCollectResponse">
+        <xs:sequence>
+          <xs:element minOccurs="0" name="return" type="tns:MiBatchdataCollectForSfcResponse" />
+        </xs:sequence>
+      </xs:complexType>
+      <xs:complexType name="MiBatchdataCollectForSfcResponse">
+        <xs:sequence>
+          <xs:element name="code" type="xs:int" />
+          <xs:element minOccurs="0" name="message" type="xs:string" />
+          <xs:element minOccurs="0" maxOccurs="unbounded" name="sfcList" type="tns:sfcReturnData" />
+        </xs:sequence>
+      </xs:complexType>
+      <xs:complexType name="sfcReturnData">
+        <xs:sequence>
+          <xs:element minOccurs="0" name="code" type="xs:int" />
+          <xs:element minOccurs="0" name="message" type="xs:string" />
+          <xs:element minOccurs="0" name="sfc" type="xs:string" />
+        </xs:sequence>
+      </xs:complexType>
+      <xs:simpleType name="dataCollectForModeProcessSfc">
+        <xs:restriction base="xs:string">
+          <xs:enumeration value="MODE_NONE" />
+          <xs:enumeration value="MODE_START_SFC_PRE_DC" />
+          <xs:enumeration value="MODE_COMPLETE_SFC_POST_DC" />
+          <xs:enumeration value="MODE_PASS_SFC_POST_DC" />
+        </xs:restriction>
+      </xs:simpleType>
+    </xs:schema>
+  </wsdl:types>
+  <wsdl:message name="batchdataCollectIn">
+    <wsdl:part name="parameters" element="tns:batchdataCollect" />
+  </wsdl:message>
+  <wsdl:message name="batchdataCollectOut">
+    <wsdl:part name="batchdataCollectResponse" element="tns:batchdataCollectResponse" />
+  </wsdl:message>
+  <wsdl:portType name="MiBatchdataCollectForSfcService">
+    <wsdl:operation name="batchdataCollect" parameterOrder="parameters">
+      <wsdl:input message="tns:batchdataCollectIn" />
+      <wsdl:output message="tns:batchdataCollectOut" />
+    </wsdl:operation>
+  </wsdl:portType>
+  <wsdl:binding xmlns:soap="http://schemas.xmlsoap.org/wsdl/soap/" name="MiBatchdataCollectForSfcServiceBinding" type="tns:MiBatchdataCollectForSfcService">
+    <soap:binding transport="http://schemas.xmlsoap.org/soap/http" />
+    <wsdl:operation name="batchdataCollect">
+      <soap:operation soapAction="" />
+      <wsdl:input>
+        <soap:body use="literal" parts="parameters" />
+      </wsdl:input>
+      <wsdl:output>
+        <soap:body use="literal" />
+      </wsdl:output>
+    </wsdl:operation>
+  </wsdl:binding>
+  <wsdl:service name="MiBatchdataCollectForSfcServiceService">
+    <wsdl:port name="MiBatchdataCollectForSfcServicePort" binding="tns:MiBatchdataCollectForSfcServiceBinding">
+      <address location="http://sjmesep022.catlbattery.com:50200/atlmeswebservice/MiBatchdataCollectForSfcServiceService" xmlns="http://schemas.xmlsoap.org/wsdl/soap/" />
+    </wsdl:port>
+  </wsdl:service>
+</wsdl:definitions>

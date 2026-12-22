@@ -1,0 +1,289 @@
+﻿<UserControl x:Class="MPS.Apps.Views.LogView"
+                      xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
+         xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
+         mc:Ignorable="d" 
+         xmlns:MaterialDesign="http://materialdesigninxaml.net/winfx/xaml/themes"
+         xmlns:prism="http://prismlibrary.com/"
+         xmlns:lang="clr-namespace:MPS.Apps"
+         xmlns:lvc="clr-namespace:LiveCharts.Wpf;assembly=LiveCharts.Wpf"
+         d:DesignHeight="450" d:DesignWidth="800">
+    <UserControl.Resources>
+        <BooleanToVisibilityConverter x:Key="BooleanToVisibilityConverter" />
+    </UserControl.Resources>
+    <Grid>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="150" MinWidth="100" MaxWidth="400"/>
+            <ColumnDefinition Width="Auto"/>
+            <ColumnDefinition Width="*"/>
+        </Grid.ColumnDefinitions>
+
+        <ListView Grid.Column="0" ItemsSource="{Binding MenuItems}"
+                  SelectedItem="{Binding SelectedMenuItem}">
+            <ListView.ItemTemplate>
+                <DataTemplate>
+                    <StackPanel Orientation="Horizontal" Height="30" >
+                        <MaterialDesign:PackIcon VerticalAlignment="Center" Width="25" Height="25" Kind="{Binding Icon}"
+                               Margin="0,0,8,0"/>
+                        <TextBlock VerticalAlignment="Center" FontSize="15" Text="{Binding Title}"/>
+                    </StackPanel>
+                </DataTemplate>
+            </ListView.ItemTemplate>
+        </ListView>
+
+        <GridSplitter Grid.Column="1" Width="4" HorizontalAlignment="Center"
+                      VerticalAlignment="Stretch" Background="Gray" ResizeBehavior="PreviousAndNext"/>
+        <Grid Grid.Column="2" x:Name="MainContentGrid">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="Auto"/>
+                <ColumnDefinition x:Name="PanelsColumn" Width="Auto"/>
+                <ColumnDefinition Width="Auto"/>
+            </Grid.ColumnDefinitions>
+
+            <!-- 分隔线 -->
+            <GridSplitter Grid.Column="1" Width="4" HorizontalAlignment="Left"
+                          VerticalAlignment="Stretch" Background="Gray"
+                          ResizeBehavior="PreviousAndNext"
+                          Visibility="{Binding IsUploadPanelExpanded, Converter={StaticResource BooleanToVisibilityConverter}}"/>
+
+            <!-- 右侧：实时上传数据面板 -->
+            <Grid Grid.Column="2"
+                  x:Name="UploadPanelGrid"
+                  IsVisibleChanged="UploadPanelGrid_IsVisibleChanged"
+                  Width="{Binding UploadPanelWidth}"
+                  Visibility="{Binding IsUploadPanelExpanded, Converter={StaticResource BooleanToVisibilityConverter}}">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="*"/>
+                    <RowDefinition Height="Auto"/>
+                </Grid.RowDefinitions>
+
+                <StackPanel Grid.Row="0" Orientation="Horizontal" Margin="8,8,8,4">
+                    <MaterialDesign:PackIcon Kind="Upload" VerticalAlignment="Center" Width="20" Height="20"/>
+                    <TextBlock Text="{Binding [UploadPanel_Title], Source={x:Static lang:LanguageManager.Instance}}"
+                               FontSize="14" FontWeight="Bold" Margin="6,0,10,0" VerticalAlignment="Center"/>
+                    <ComboBox ItemsSource="{Binding SfcFilterOptions}"
+                              SelectedItem="{Binding SelectedSfcFilter}"
+                              DisplayMemberPath="Display"
+                              Width="160"
+                              VerticalAlignment="Center"
+                              Style="{StaticResource MaterialDesignFloatingHintComboBox}"/>
+                </StackPanel>
+
+                <DataGrid Grid.Row="1"
+                          ItemsSource="{Binding UploadRows}"
+                          AutoGenerateColumns="False"
+                          CanUserAddRows="False"
+                          CanUserDeleteRows="False"
+                          IsReadOnly="True"
+                          SelectionUnit="Cell"
+                          Margin="4,0,4,4"
+                          GridLinesVisibility="Horizontal"
+                          HeadersVisibility="Column">
+                    <DataGrid.RowStyle>
+                        <Style TargetType="DataGridRow" BasedOn="{StaticResource {x:Type DataGridRow}}">
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding IsOutOfRange}" Value="True">
+                                    <Setter Property="Background" Value="#FFFFCDD2"/>
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </DataGrid.RowStyle>
+<DataGrid.Columns>
+                        <DataGridTextColumn Header="#" Binding="{Binding Sequence}" Width="40"/>
+                        <DataGridTextColumn Header="{Binding [UploadPanel_Time], Source={x:Static lang:LanguageManager.Instance}}"
+                                            Binding="{Binding Time, StringFormat={}{0:MM-dd HH:mm:ss}}" Width="130"/>
+                        <DataGridTextColumn Header="SFC" Binding="{Binding Sfc}" Width="120"/>
+                        <DataGridTextColumn Header="{Binding [UploadPanel_Type], Source={x:Static lang:LanguageManager.Instance}}"
+                                            Binding="{Binding ParamType}" Width="80"/>
+                        <DataGridTextColumn Header="{Binding [UploadPanel_Name], Source={x:Static lang:LanguageManager.Instance}}"
+                                            Binding="{Binding Name}" Width="120"/>
+                        <DataGridTextColumn Header="{Binding [UploadPanel_Value], Source={x:Static lang:LanguageManager.Instance}}"
+                                            Binding="{Binding Value}" Width="100">
+                            <DataGridTextColumn.ElementStyle>
+                                <Style TargetType="TextBlock">
+                                    <Setter Property="Foreground" Value="{DynamicResource MaterialDesignBody}"/>
+                                </Style>
+                            </DataGridTextColumn.ElementStyle>
+                        </DataGridTextColumn>
+                        <DataGridTextColumn Header="{Binding [UploadPanel_Lower], Source={x:Static lang:LanguageManager.Instance}}"
+                                            Binding="{Binding LowerText}" Width="80"/>
+                        <DataGridTextColumn Header="{Binding [UploadPanel_Upper], Source={x:Static lang:LanguageManager.Instance}}"
+                                            Binding="{Binding UpperText}" Width="80"/>
+                    </DataGrid.Columns>
+                </DataGrid>
+
+                <!-- 产能统计（实时数据下方） -->
+                <Border Grid.Row="2" Margin="4,4,4,8" Padding="6"
+                        BorderBrush="{DynamicResource MaterialDesignDivider}"
+                        BorderThickness="0,1,0,0">
+                    <Grid>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                        </Grid.RowDefinitions>
+
+                        <StackPanel Grid.Row="0" Orientation="Horizontal" Margin="0,6,0,4">
+                            <MaterialDesign:PackIcon Kind="ChartBar" VerticalAlignment="Center" Width="18" Height="18"/>
+                            <TextBlock Text="{Binding [Capacity_Title], Source={x:Static lang:LanguageManager.Instance}}"
+                                       FontSize="13" FontWeight="Bold" Margin="6,0,12,0" VerticalAlignment="Center"/>
+                            <MaterialDesign:PackIcon Kind="Calendar" VerticalAlignment="Center" Width="16" Height="16"/>
+                            <DatePicker Width="120" Margin="4,0,0,0"
+                                        SelectedDate="{Binding CapacityDate}"
+                                        MaterialDesign:HintAssist.Hint="{Binding [Capacity_Date], Source={x:Static lang:LanguageManager.Instance}}"
+                                        Style="{StaticResource MaterialDesignFloatingHintDatePicker}"/>
+                            <MaterialDesign:PackIcon Kind="WhiteBalanceSunny" VerticalAlignment="Center" Width="16" Height="16" Margin="12,0,0,0"/>
+                            <ComboBox Width="90" Margin="4,0,0,0"
+                                      ItemsSource="{Binding CapacityShiftOptions}"
+                                      SelectedItem="{Binding SelectedCapacityShift}"
+                                      DisplayMemberPath="DisplayName"/>
+                            <MaterialDesign:PackIcon Kind="Home" VerticalAlignment="Center" Width="16" Height="16" Margin="12,0,0,0"/>
+                            <ComboBox Width="110" Margin="4,0,0,0"
+                                      ItemsSource="{Binding CapacityStations}"
+                                      SelectedItem="{Binding SelectedCapacityStation}"
+                                      MaterialDesign:HintAssist.Hint="{Binding [Capacity_Station], Source={x:Static lang:LanguageManager.Instance}}"
+                                      Style="{StaticResource MaterialDesignFloatingHintComboBox}"/>
+                        </StackPanel>
+
+                        <lvc:CartesianChart Grid.Row="1" Height="270" Margin="0,4,0,0"
+                                            Series="{Binding CapacitySeries}">
+                            <lvc:CartesianChart.AxisX>
+                                <lvc:Axis Labels="{Binding CapacityLabels}"
+                                          ShowLabels="True"
+                                          FontSize="11">
+                                    <lvc:Axis.Separator>
+                                        <lvc:Separator Step="1"/>
+                                    </lvc:Axis.Separator>
+                                </lvc:Axis>
+                            </lvc:CartesianChart.AxisX>
+                            <lvc:CartesianChart.AxisY>
+                                <lvc:Axis LabelFormatter="{Binding CapacityLabelFormatter}"
+                                          MinValue="0">
+                                </lvc:Axis>
+                            </lvc:CartesianChart.AxisY>
+                        </lvc:CartesianChart>
+                    </Grid>
+                </Border>
+            </Grid>
+
+            <!-- 左右折叠按钮 -->
+            <Button Grid.Column="3"
+                    VerticalAlignment="Center"
+                    Style="{StaticResource MaterialDesignIconButton}"
+                    Command="{Binding ToggleUploadPanelCommand}"
+                    ToolTip="{Binding [UploadPanel_Toggle], Source={x:Static lang:LanguageManager.Instance}}"
+                    Margin="0,0,4,0">
+                <MaterialDesign:PackIcon Kind="{Binding UploadPanelIcon}"
+                                         Width="20" Height="20"/>
+            </Button>
+
+            <!-- 日志内容区 -->
+            <Grid Grid.Column="0">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition/>
+                </Grid.RowDefinitions>
+            <StackPanel Grid.Row="0" Orientation="Horizontal" Margin="16,8">
+                <TextBlock Text="{Binding [Log_Type], Source={x:Static lang:LanguageManager.Instance}}" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                <ComboBox Width="100"
+                          ItemsSource="{Binding LogTypeNames}"
+                          SelectedIndex="{Binding SelectedLogTypeIndex}"
+                          VerticalAlignment="Center"/>
+
+                <Button Margin="16,0"
+                Style="{StaticResource MaterialDesignRaisedButton}"
+                Command="{Binding OpenLogQueryCommand}">
+                    <StackPanel Orientation="Horizontal">
+                        <MaterialDesign:PackIcon Kind="Magnify" 
+                                       VerticalAlignment="Center"/>
+                        <TextBlock Text="{Binding [Log_Query], Source={x:Static lang:LanguageManager.Instance}}" 
+                         Margin="4,0,0,0"/>
+                    </StackPanel>
+                </Button>
+
+                <Button Style="{StaticResource MaterialDesignRaisedButton}"
+                Command="{Binding RefreshCommand}"
+                IsEnabled="{Binding IsRefreshEnabled}"
+                Margin="16,0,0,0">
+                    <StackPanel Orientation="Horizontal">
+                        <MaterialDesign:PackIcon Kind="Refresh" 
+                                       VerticalAlignment="Center"/>
+                        <TextBlock Text="{Binding [Log_Refresh], Source={x:Static lang:LanguageManager.Instance}}" 
+                         Margin="4,0,0,0"/>
+                    </StackPanel>
+                </Button>
+
+                <Button Style="{StaticResource MaterialDesignRaisedButton}"
+                Command="{Binding OpenLogFolderCommand}"
+                Margin="16,0,0,0">
+                    <StackPanel Orientation="Horizontal">
+                        <MaterialDesign:PackIcon Kind="FolderOpen" 
+                                       VerticalAlignment="Center"/>
+                        <TextBlock Text="{Binding [Log_OpenFolder], Source={x:Static lang:LanguageManager.Instance}}" 
+                         Margin="4,0,0,0"/>
+                    </StackPanel>
+                </Button>
+            </StackPanel>
+
+            <!-- 日志列表 -->
+            <DataGrid Grid.Row="1" 
+              ItemsSource="{Binding FilteredLogs}"
+              AutoGenerateColumns="False"
+              CanUserAddRows="False"
+              CanUserDeleteRows="False"
+              IsReadOnly="True"
+              SelectionUnit="Cell"
+              ClipboardCopyMode="ExcludeHeader"
+              MaterialDesign:DataGridAssist.CellPadding="5 2 2 2"
+              MaterialDesign:DataGridAssist.ColumnHeaderPadding="4">
+                <DataGrid.RowStyle>
+                    <Style TargetType="DataGridRow" BasedOn="{StaticResource {x:Type DataGridRow}}">
+                        <Style.Triggers>
+                            <!-- 只有错误日志（error 通道 或 Level=ERROR/FATAL）标红；
+                                 运行日志与 MES 日志属正常流程信息，不标红。
+                                 原实现按 Result(Code)≠0 标红，导致所有 INFO 日志(Code=9999)一片红。 -->
+                            <DataTrigger Binding="{Binding LogType}" Value="Error">
+                                <Setter Property="Foreground" Value="Red" />
+                            </DataTrigger>
+                            <DataTrigger Binding="{Binding Level}" Value="ERROR">
+                                <Setter Property="Foreground" Value="Red" />
+                            </DataTrigger>
+                            <DataTrigger Binding="{Binding Level}" Value="FATAL">
+                                <Setter Property="Foreground" Value="Red" />
+                            </DataTrigger>
+                        </Style.Triggers>
+                    </Style>
+                </DataGrid.RowStyle>
+                <DataGrid.Columns>
+                    <DataGridTextColumn Header="{Binding [Log_Time], Source={x:Static lang:LanguageManager.Instance}}" 
+                              Binding="{Binding RecordTime, StringFormat={}{0:yyyy-MM-dd HH:mm:ss}}"
+                              Width="160"/>
+                    <DataGridTextColumn Header="{Binding [Log_ProductID], Source={x:Static lang:LanguageManager.Instance}}" 
+                              Binding="{Binding ProductID}"
+                              Width="220"/>
+                    <DataGridTextColumn Header="{Binding [Log_Interface], Source={x:Static lang:LanguageManager.Instance}}" 
+                              Binding="{Binding InterfaceName}"
+                              Width="100"/>
+                    <DataGridTextColumn Header="{Binding [Log_Type], Source={x:Static lang:LanguageManager.Instance}}" 
+                              Binding="{Binding LogType}"
+                              Width="60"/>
+                    <DataGridTextColumn Header="{Binding [Log_Result], Source={x:Static lang:LanguageManager.Instance}}" 
+                              Binding="{Binding Result}"
+                              Width="80"/>
+                    <DataGridTextColumn Header="{Binding [Log_Content], Source={x:Static lang:LanguageManager.Instance}}" 
+                              Binding="{Binding Message}"
+                              Width="*">
+                        <DataGridTextColumn.ElementStyle>
+                            <Style TargetType="TextBlock">
+                                <Setter Property="TextWrapping" Value="Wrap"/>
+                            </Style>
+                        </DataGridTextColumn.ElementStyle>
+                    </DataGridTextColumn >
+                </DataGrid.Columns>
+            </DataGrid>
+            </Grid>
+        </Grid>
+    </Grid>
+</UserControl>

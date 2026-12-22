@@ -1,0 +1,102 @@
+﻿<UserControl x:Class="MPS.Apps.Views.BatchSetMesDialog"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:MaterialDesign="http://materialdesigninxaml.net/winfx/xaml/themes"
+             xmlns:prism="http://prismlibrary.com/"
+             prism:ViewModelLocator.AutoWireViewModel="True"
+             xmlns:lang="clr-namespace:MPS.Apps"
+             mc:Ignorable="d"
+             d:DesignHeight="420" d:DesignWidth="550">
+    <UserControl.Resources>
+        <BooleanToVisibilityConverter x:Key="BooleanToVisibilityConverter"/>
+    </UserControl.Resources>
+    <Grid Margin="16" MinWidth="380">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <!-- 横向列容器：每列一组(字段在上,设定值在下)，添加按钮在末尾 -->
+        <ScrollViewer Grid.Row="0" VerticalScrollBarVisibility="Disabled" HorizontalScrollBarVisibility="Auto" MaxHeight="210">
+            <StackPanel Orientation="Horizontal">
+                <ItemsControl ItemsSource="{Binding Items}">
+                    <ItemsControl.ItemsPanel>
+                        <ItemsPanelTemplate>
+                            <StackPanel Orientation="Horizontal"/>
+                        </ItemsPanelTemplate>
+                    </ItemsControl.ItemsPanel>
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                            <Border BorderBrush="{x:Static SystemColors.ControlLightBrush}" BorderThickness="0,0,1,0" Padding="8,4" Margin="0,0,4,0" MinWidth="130">
+                                <StackPanel>
+                                    <!-- 字段（在上） -->
+                                    <ComboBox ItemsSource="{Binding DataContext.AvailableFields, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                              SelectedItem="{Binding Field, UpdateSourceTrigger=PropertyChanged}"
+                                              DisplayMemberPath="Label"
+                                              Style="{StaticResource MaterialDesignFloatingHintComboBox}"
+                                              Margin="0,0,0,6"/>
+
+                                    <!-- 文本值 -->
+                                    <TextBox Text="{Binding Value, UpdateSourceTrigger=LostFocus}"
+                                             Visibility="{Binding IsInputField, Converter={StaticResource BooleanToVisibilityConverter}}"
+                                             Style="{StaticResource MaterialDesignFloatingHintTextBox}"/>
+
+                                    <!-- 布尔值 -->
+                                    <CheckBox IsChecked="{Binding BoolValue, UpdateSourceTrigger=PropertyChanged}"
+                                              Visibility="{Binding IsBoolField, Converter={StaticResource BooleanToVisibilityConverter}}"
+                                              VerticalAlignment="Center" Content="{Binding [Plc_BatchBoolValue], Source={x:Static lang:LanguageManager.Instance}}" Margin="0,4,0,0"/>
+
+                                    <!-- 枚举值 -->
+                                    <ComboBox ItemsSource="{Binding EnumOptions}"
+                                              SelectedItem="{Binding EnumValue, UpdateSourceTrigger=PropertyChanged}"
+                                              Visibility="{Binding IsEnumField, Converter={StaticResource BooleanToVisibilityConverter}}"
+                                              Style="{StaticResource MaterialDesignFloatingHintComboBox}"/>
+
+                                    <!-- 删除按钮（底部） -->
+                                    <Button Command="{Binding DataContext.RemoveRowCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                            CommandParameter="{Binding}"
+                                            Style="{StaticResource MaterialDesignIconButton}"
+                                            ToolTip="{Binding [Plc_BatchRemoveRow], Source={x:Static lang:LanguageManager.Instance}}"
+                                            IsEnabled="{Binding CanRemove}"
+                                            HorizontalAlignment="Center" Margin="0,6,0,0">
+                                        <MaterialDesign:PackIcon Kind="DeleteOutline"/>
+                                    </Button>
+                                </StackPanel>
+                            </Border>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+
+                <!-- 添加按钮（横向最右侧） -->
+                <Button Command="{Binding AddRowCommand}"
+                        Style="{StaticResource MaterialDesignOutlinedButton}"
+                        ToolTip="{Binding [Plc_BatchAddRowLimit], Source={x:Static lang:LanguageManager.Instance}}"
+                        VerticalAlignment="Center" Margin="4,0,0,0" Width="36" Height="36">
+                    <MaterialDesign:PackIcon Kind="Plus"/>
+                </Button>
+            </StackPanel>
+        </ScrollViewer>
+
+        <!-- 提示文字 -->
+        <TextBlock Grid.Row="1"
+                   Text="{Binding [Plc_BatchTargetHint], Source={x:Static lang:LanguageManager.Instance}}"
+                   Opacity="0.5" FontSize="12" TextWrapping="Wrap" Margin="0,8,0,0"/>
+
+        <!-- 确认/取消 -->
+        <StackPanel Grid.Row="2"
+                    Orientation="Horizontal"
+                    HorizontalAlignment="Right"
+                    Margin="0,16,0,0">
+            <Button Style="{StaticResource MaterialDesignFlatButton}"
+                    Command="{Binding CancelCommand}"
+                    Content="{Binding [Common_Cancel], Source={x:Static lang:LanguageManager.Instance}}" Cursor="Hand"/>
+            <Button Style="{StaticResource MaterialDesignRaisedButton}"
+                    Command="{Binding SaveCommand}"
+                    Content="{Binding [Common_Confirm], Source={x:Static lang:LanguageManager.Instance}}"
+                    Margin="8,0,0,0"/>
+        </StackPanel>
+    </Grid>
+</UserControl>

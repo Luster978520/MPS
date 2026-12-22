@@ -1,0 +1,69 @@
+<?xml version="1.0" encoding="utf-8"?>
+<wsdl:definitions xmlns:tns="http://autosystemcompletesetshoporderrelease.ws.atlmes.com/" targetNamespace="http://autosystemcompletesetshoporderrelease.ws.atlmes.com/" xmlns:wsdl="http://schemas.xmlsoap.org/wsdl/">
+  <wsdl:types>
+    <xs:schema targetNamespace="http://autosystemcompletesetshoporderrelease.ws.atlmes.com/" version="1.0" xmlns:xs="http://www.w3.org/2001/XMLSchema">
+      <xs:element name="miAutoSystemCompleteSetShopOrderReleaseRequest" type="tns:MiAutoSystemCompleteSetShopOrderReleaseRequest" />
+      <xs:element name="miAutoSystemCompleteSetShopOrderReleaseResponse" type="tns:MiAutoSystemCompleteSetShopOrderReleaseResponse" />
+      <xs:element name="release" type="tns:release" />
+      <xs:element name="releaseResponse" type="tns:releaseResponse" />
+      <xs:complexType name="release">
+        <xs:sequence>
+          <xs:element minOccurs="0" name="MiAutoSystemCompleteSetShopOrderReleaseRequest" type="tns:MiAutoSystemCompleteSetShopOrderReleaseRequest" />
+        </xs:sequence>
+      </xs:complexType>
+      <xs:complexType name="MiAutoSystemCompleteSetShopOrderReleaseRequest">
+        <xs:sequence>
+          <xs:element name="site" type="xs:string" />
+          <xs:element name="targetOrder" type="xs:string" />
+          <xs:element name="activityId" type="xs:string" />
+          <xs:element name="autoPrinting" type="xs:string" />
+        </xs:sequence>
+      </xs:complexType>
+      <xs:complexType name="releaseResponse">
+        <xs:sequence>
+          <xs:element minOccurs="0" name="return" type="tns:MiAutoSystemCompleteSetShopOrderReleaseResponse" />
+        </xs:sequence>
+      </xs:complexType>
+      <xs:complexType name="MiAutoSystemCompleteSetShopOrderReleaseResponse">
+        <xs:sequence>
+          <xs:element name="code" type="xs:int" />
+          <xs:element minOccurs="0" name="message" type="xs:string" />
+          <xs:element minOccurs="0" name="sysSfc" type="xs:string" />
+          <xs:element minOccurs="0" maxOccurs="unbounded" name="childSfc" type="xs:string" />
+          <xs:element name="print" type="xs:boolean" />
+          <xs:element minOccurs="0" name="sysCount" type="xs:string" />
+          <xs:element minOccurs="0" name="validSO" type="xs:int" />
+        </xs:sequence>
+      </xs:complexType>
+    </xs:schema>
+  </wsdl:types>
+  <wsdl:message name="releaseIn">
+    <wsdl:part name="parameters" element="tns:release" />
+  </wsdl:message>
+  <wsdl:message name="releaseOut">
+    <wsdl:part name="releaseResponse" element="tns:releaseResponse" />
+  </wsdl:message>
+  <wsdl:portType name="MiAutoSystemCompleteSetShopOrderReleaseService">
+    <wsdl:operation name="release" parameterOrder="parameters">
+      <wsdl:input message="tns:releaseIn" />
+      <wsdl:output message="tns:releaseOut" />
+    </wsdl:operation>
+  </wsdl:portType>
+  <wsdl:binding xmlns:soap="http://schemas.xmlsoap.org/wsdl/soap/" name="MiAutoSystemCompleteSetShopOrderReleaseServiceBinding" type="tns:MiAutoSystemCompleteSetShopOrderReleaseService">
+    <soap:binding transport="http://schemas.xmlsoap.org/soap/http" />
+    <wsdl:operation name="release">
+      <soap:operation soapAction="" />
+      <wsdl:input>
+        <soap:body use="literal" parts="parameters" />
+      </wsdl:input>
+      <wsdl:output>
+        <soap:body use="literal" />
+      </wsdl:output>
+    </wsdl:operation>
+  </wsdl:binding>
+  <wsdl:service name="MiAutoSystemCompleteSetShopOrderReleaseServiceService">
+    <wsdl:port name="MiAutoSystemCompleteSetShopOrderReleaseServicePort" binding="tns:MiAutoSystemCompleteSetShopOrderReleaseServiceBinding">
+      <address location="http://lymes2p104.catlbattery.com:50400/atlmeswebservice/MiAutoSystemCompleteSetShopOrderReleaseServiceService" xmlns="http://schemas.xmlsoap.org/wsdl/soap/" />
+    </wsdl:port>
+  </wsdl:service>
+</wsdl:definitions>

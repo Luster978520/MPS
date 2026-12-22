@@ -1,0 +1,105 @@
+<UserControl x:Class="MPS.Apps.Views.CurveView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:MaterialDesign="http://materialdesigninxaml.net/winfx/xaml/themes"
+             xmlns:lang="clr-namespace:MPS.Apps"
+             xmlns:views="clr-namespace:MPS.Apps.Views"
+             mc:Ignorable="d"
+             d:DesignHeight="700" d:DesignWidth="1100">
+    <Grid Margin="8">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
+
+        <!-- 页头：标题 + 状态提示 -->
+        <Grid Grid.Row="0" Margin="0,0,0,10">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto"/>
+                <ColumnDefinition Width="*"/>
+            </Grid.ColumnDefinitions>
+            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                <MaterialDesign:PackIcon Kind="ChartLine" Width="24" Height="24" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                <TextBlock Text="{Binding [Heating_Title], Source={x:Static lang:LanguageManager.Instance}}" FontSize="22" FontWeight="Bold" VerticalAlignment="Center"/>
+            </StackPanel>
+            <TextBlock Grid.Column="1" Text="{Binding StatusMessage}" VerticalAlignment="Center" HorizontalAlignment="Right"
+                       TextWrapping="Wrap" MaxWidth="520"
+                       Foreground="{Binding IsSuccess, Converter={StaticResource BoolToColorConverter}}"/>
+        </Grid>
+
+        <!-- 工具条：工位选择 + 采集状态 + 操作 -->
+        <StackPanel Grid.Row="1" Orientation="Horizontal" Margin="0,0,0,8">
+            <TextBlock Text="{Binding [Heating_Station], Source={x:Static lang:LanguageManager.Instance}}"
+                       VerticalAlignment="Center" Margin="0,0,8,0"/>
+            <ComboBox Width="200" VerticalAlignment="Center" Margin="0,0,16,0"
+                      ItemsSource="{Binding GroupNames}"
+                      SelectedItem="{Binding SelectedGroup, Mode=TwoWay}"/>
+
+            <Border CornerRadius="10" Padding="10,3" VerticalAlignment="Center" Margin="0,0,16,0">
+                <Border.Style>
+                    <Style TargetType="Border">
+                        <Setter Property="Background" Value="#FFF3E0"/>
+                        <Style.Triggers>
+                            <DataTrigger Binding="{Binding IsCollecting}" Value="True">
+                                <Setter Property="Background" Value="#E8F5E9"/>
+                            </DataTrigger>
+                        </Style.Triggers>
+                    </Style>
+                </Border.Style>
+                <StackPanel Orientation="Horizontal">
+                    <Ellipse Width="10" Height="10" VerticalAlignment="Center" Margin="0,0,6,0">
+                        <Ellipse.Style>
+                            <Style TargetType="Ellipse">
+                                <Setter Property="Fill" Value="#FFB74D"/>
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding IsCollecting}" Value="True">
+                                        <Setter Property="Fill" Value="#43A047"/>
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </Ellipse.Style>
+                    </Ellipse>
+                    <TextBlock VerticalAlignment="Center" FontSize="12">
+                        <TextBlock.Style>
+                            <Style TargetType="TextBlock">
+                                <Setter Property="Text" Value="{Binding [Heating_Idle], Source={x:Static lang:LanguageManager.Instance}}"/>
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding IsCollecting}" Value="True">
+                                        <Setter Property="Text" Value="{Binding [Heating_Collecting], Source={x:Static lang:LanguageManager.Instance}}"/>
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </TextBlock.Style>
+                    </TextBlock>
+                </StackPanel>
+            </Border>
+
+            <Button Style="{StaticResource MaterialDesignOutlinedButton}" Command="{Binding DeleteRecordsCommand}" Margin="0,0,8,0">
+                <StackPanel Orientation="Horizontal">
+                    <MaterialDesign:PackIcon Kind="Delete"/>
+                    <TextBlock Text="{Binding [Heating_Delete], Source={x:Static lang:LanguageManager.Instance}}" Margin="4,0,0,0"/>
+                </StackPanel>
+            </Button>
+
+            <Button Style="{StaticResource MaterialDesignOutlinedButton}" Command="{Binding RefreshCommand}">
+                <StackPanel Orientation="Horizontal">
+                    <MaterialDesign:PackIcon Kind="Refresh"/>
+                    <TextBlock Text="{Binding [Heating_Refresh], Source={x:Static lang:LanguageManager.Instance}}" Margin="4,0,0,0"/>
+                </StackPanel>
+            </Button>
+        </StackPanel>
+
+        <!-- 曲线信息行 -->
+        <TextBlock Grid.Row="2" Text="{Binding CurveTitle}" Margin="0,0,0,6" FontSize="13" Opacity="0.75"
+                   TextWrapping="Wrap"/>
+
+        <!-- 曲线区：实时与导入共用同一绘制控件 -->
+        <Border Grid.Row="3" BorderBrush="#DDDDDD" BorderThickness="1" CornerRadius="4">
+            <views:CurveChart Records="{Binding Records}" EmptyText="{Binding EmptyChartText}"/>
+        </Border>
+    </Grid>
+</UserControl>

@@ -1,0 +1,9 @@
+﻿<?xml version='1.0' encoding='utf-8'?>
+<SettingsFile xmlns="http://schemas.microsoft.com/VisualStudio/2004/01/settings" CurrentProfile="(Default)" GeneratedClassNamespace="miGetRelabelSfc.Properties" GeneratedClassName="Settings">
+  <Profiles />
+  <Settings>
+    <Setting Name="miGetRelabelSfc_MiGetRelabelSfcServiceService_MiGetRelabelSfcServiceService" Type="(Web Service URL)" Scope="Application">
+      <Value Profile="(Default)">http://zzmes2p054.catlbattery.com:50400/atlmeswebservice/MiGetRelabelSfcServiceService</Value>
+    </Setting>
+  </Settings>
+</SettingsFile>

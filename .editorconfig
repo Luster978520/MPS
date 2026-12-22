@@ -1,0 +1,61 @@
+﻿root = true
+
+# ============================================================================
+# MPS 工程统一代码规范
+# 建立此文件的背景：工程内曾同时存在 UTF-8 带 BOM 与不带 BOM 的文件，
+# 在中国 Windows 环境（系统 ANSI 代码页为 GBK）下，无 BOM 的 UTF-8 文件
+# 被 Visual Studio / 记事本等以 GBK 打开时中文会直接乱码。
+# 现统一为 UTF-8 with BOM，并用本文件固化，防止新增文件再次出现不一致。
+# ============================================================================
+
+[*]
+charset = utf-8-bom
+end_of_line = crlf
+indent_style = space
+indent_size = 4
+insert_final_newline = true
+trim_trailing_whitespace = true
+
+# ---- C# 源码 ----
+[*.cs]
+indent_size = 4
+# 与现有代码风格保持一致：函数名驼峰，变量名下划线
+# （由代码审查保证，此处不做 csharp_style 强制，避免大范围重排）
+
+# ---- XAML（WPF 界面）----
+[*.xaml]
+indent_size = 4
+
+# ---- 项目 / 解决方案 / 配置 ----
+[*.{csproj,sln,props,targets,settings,config,manifest}]
+indent_size = 2
+
+# ---- 语言资源文件（六语言，UTF-8 BOM 必须保留，否则控件显示乱码）----
+[MPS.Apps/Resources/Languages/*.xaml]
+charset = utf-8-bom
+indent_size = 4
+
+# ---- 资源 / 清单 ----
+[*.resx]
+indent_size = 2
+
+# ---- 文档 ----
+[*.md]
+trim_trailing_whitespace = false
+indent_size = 2
+
+[*.txt]
+indent_size = 2
+
+# ---- JSON ----
+[*.json]
+indent_size = 2
+
+# ---- 构建产物与第三方库不纳入规范 ----
+[{bin,obj,.vs}/**]
+charset = unset
+end_of_line = unset
+indent_style = unset
+indent_size = unset
+insert_final_newline = unset
+trim_trailing_whitespace = unset

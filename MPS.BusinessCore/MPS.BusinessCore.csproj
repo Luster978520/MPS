@@ -1,0 +1,132 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Project ToolsVersion="14.0" DefaultTargets="Build" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <Import Project="$(MSBuildExtensionsPath)\$(MSBuildToolsVersion)\Microsoft.Common.props" Condition="Exists('$(MSBuildExtensionsPath)\$(MSBuildToolsVersion)\Microsoft.Common.props')" />
+  <PropertyGroup>
+    <Configuration Condition=" '$(Configuration)' == '' ">Debug</Configuration>
+    <Platform Condition=" '$(Platform)' == '' ">AnyCPU</Platform>
+    <ProjectGuid>{60AC13A3-5E4B-41E5-B2C5-2642AC97BFE7}</ProjectGuid>
+    <OutputType>Library</OutputType>
+    <AppDesignerFolder>Properties</AppDesignerFolder>
+    <RootNamespace>MPS.BusinessCore</RootNamespace>
+    <AssemblyName>MPS.BusinessCore</AssemblyName>
+    <TargetFrameworkVersion>v4.8</TargetFrameworkVersion>
+    <FileAlignment>512</FileAlignment>
+    <TargetFrameworkProfile />
+  </PropertyGroup>
+  <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Debug|AnyCPU' ">
+    <DebugSymbols>true</DebugSymbols>
+    <DebugType>full</DebugType>
+    <Optimize>false</Optimize>
+    <OutputPath>bin\Debug\</OutputPath>
+    <DefineConstants>DEBUG;TRACE</DefineConstants>
+    <ErrorReport>prompt</ErrorReport>
+    <WarningLevel>4</WarningLevel>
+  </PropertyGroup>
+  <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Release|AnyCPU' ">
+    <DebugType>pdbonly</DebugType>
+    <Optimize>true</Optimize>
+    <OutputPath>bin\Release\</OutputPath>
+    <DefineConstants>TRACE</DefineConstants>
+    <ErrorReport>prompt</ErrorReport>
+    <WarningLevel>4</WarningLevel>
+  </PropertyGroup>
+  <ItemGroup>
+    <Reference Include="DryIoc">
+      <HintPath>..\lib\DryIoc.dll</HintPath>
+    </Reference>
+    <Reference Include="NLog">
+      <HintPath>..\lib\NLog.dll</HintPath>
+    </Reference>
+    <Reference Include="netstandard" />
+    <Reference Include="Newtonsoft.Json, Version=13.0.0.0, Culture=neutral, PublicKeyToken=30ad4fe6b2a6aeed, processorArchitecture=MSIL">
+      <SpecificVersion>False</SpecificVersion>
+      <HintPath>..\lib\Newtonsoft.Json.dll</HintPath>
+    </Reference>
+    <Reference Include="Prism">
+      <HintPath>..\lib\Prism.dll</HintPath>
+    </Reference>
+    <Reference Include="Prism.DryIoc.Wpf">
+      <HintPath>..\lib\Prism.DryIoc.Wpf.dll</HintPath>
+    </Reference>
+    <Reference Include="Prism.Wpf">
+      <HintPath>..\lib\Prism.Wpf.dll</HintPath>
+    </Reference>
+    <Reference Include="SqlSugar">
+      <HintPath>..\lib\SqlSugar.dll</HintPath>
+    </Reference>
+    <Reference Include="System" />
+    <Reference Include="System.ComponentModel.DataAnnotations" />
+    <Reference Include="System.configuration" />
+    <Reference Include="System.Core" />
+    <Reference Include="System.Drawing" />
+    <Reference Include="System.Windows.Forms" />
+    <Reference Include="System.Xml.Linq" />
+    <Reference Include="System.Data.DataSetExtensions" />
+    <Reference Include="Microsoft.CSharp" />
+    <Reference Include="System.Data" />
+    <Reference Include="System.Net.Http" />
+    <Reference Include="System.Xml" />
+  </ItemGroup>
+  <ItemGroup>
+    <Compile Include="Business\BusinessCore.cs" />
+    <Compile Include="Business\BusinessDic.cs" />
+    <Compile Include="Business\BusinessLock.cs" />
+    <Compile Include="Business\Heating\PlcProcessHeatingDataCollect.cs" />
+    <Compile Include="Business\Heating\PlcProcessHeatingOutStation.cs" />
+    <Compile Include="GlueTimerState.cs" />
+    <Compile Include="Business\General\PlcProcessCheckIn.cs" />
+    <Compile Include="Business\General\PlcProcessDataCollectForSfcEx.cs" />
+    <Compile Include="Business\General\PlcProcessFirstArticle.cs" />
+    <Compile Include="Business\General\PlcProcessGetGlueStartTime.cs" />
+    <Compile Include="Business\General\PlcProcessGetMHRUsers.cs" />
+    <Compile Include="Business\PlcInProgressBase.cs" />
+    <Compile Include="Business\IPlcInProcess.cs" />
+    <Compile Include="MesInterfaceManager.cs" />
+    <Compile Include="MesSimulation.cs" />
+    <Compile Include="PlcCommArgs.cs" />
+    <Compile Include="PlcCommunication.cs" />
+    <Compile Include="PnGroupManager.cs" />
+    <Compile Include="VariableTableService.cs" />
+    <Compile Include="Properties\AssemblyInfo.cs" />
+  </ItemGroup>
+  <ItemGroup>
+    <!-- 接口库默认不在此引用：它们编译输出到子目录 Plugins\Mes，由运行时从该目录加载。
+         本工程因业务类直接使用接口库类型，必须静态引用，故设置 Private=False 避免复制到程序根目录，
+         否则同一 DLL 会在根目录与 Plugins\Mes 各存一份，导致同名类型无法互相转换。 -->
+    <ProjectReference Include="..\CATLMESInterface\CatlMesBase\CatlMesBase.csproj">
+      <Project>{fc939f82-8e4e-4e4e-b770-618712e2a3e1}</Project>
+      <Name>CatlMesBase</Name>
+      <Private>False</Private>
+    </ProjectReference>
+    <ProjectReference Include="..\CATLMESInterface\GetParametricValue\GetParametricValue.csproj">
+      <Project>{b8575a29-9122-4a61-92c7-85241a361403}</Project>
+      <Name>GetParametricValue</Name>
+      <Private>False</Private>
+    </ProjectReference>
+    <ProjectReference Include="..\MPS.Common\MPS.Common.csproj">
+      <Project>{e4362e13-5fef-4622-9ed4-60c837b10eff}</Project>
+      <Name>MPS.Common</Name>
+      <Private>True</Private>
+    </ProjectReference>
+    <ProjectReference Include="..\MPS.Tool\MPS.Tool.csproj">
+      <Project>{58ecd4c7-b30c-4ed6-8e48-f63ef3e37a2a}</Project>
+      <Name>MPS.Tool</Name>
+      <Private>True</Private>
+    </ProjectReference>
+  </ItemGroup>
+  <ItemGroup>
+    <WCFMetadata Include="Connected Services\" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="app.config" />
+  </ItemGroup>
+  <ItemGroup />
+  <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
+  <!-- To modify your build process, add your task inside one of the targets below and uncomment it. 
+       Other similar extension points exist, see Microsoft.Common.targets.
+  <Target Name="BeforeBuild">
+  </Target>
+  <Target Name="AfterBuild">
+  </Target>
+  -->
+</Project>

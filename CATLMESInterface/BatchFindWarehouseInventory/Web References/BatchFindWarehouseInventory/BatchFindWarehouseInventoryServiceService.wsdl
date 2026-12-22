@@ -1,0 +1,91 @@
+<?xml version="1.0" encoding="utf-8"?>
+<wsdl:definitions xmlns:tns="http://warehouse.ws.atlmes.com/" targetNamespace="http://warehouse.ws.atlmes.com/" xmlns:wsdl="http://schemas.xmlsoap.org/wsdl/">
+  <wsdl:types>
+    <xs:schema targetNamespace="http://warehouse.ws.atlmes.com/" version="1.0" xmlns:xs="http://www.w3.org/2001/XMLSchema">
+      <xs:element name="baseResponse" type="tns:baseResponse" />
+      <xs:element name="batchFindWarehouseInventory" type="tns:batchFindWarehouseInventory" />
+      <xs:element name="batchFindWarehouseInventoryRequest" type="tns:BatchFindWarehouseInventoryRequest" />
+      <xs:element name="batchFindWarehouseInventoryResponse" nillable="true" type="xs:anyType" />
+      <xs:element name="entity" type="tns:Entity" />
+      <xs:element name="responseSfcEntity" type="tns:ResponseSfcEntity" />
+      <xs:complexType name="batchFindWarehouseInventory">
+        <xs:sequence>
+          <xs:element minOccurs="0" name="BatchFindWarehouseInventoryRequest" type="tns:BatchFindWarehouseInventoryRequest" />
+        </xs:sequence>
+      </xs:complexType>
+      <xs:complexType name="BatchFindWarehouseInventoryRequest">
+        <xs:sequence>
+          <xs:element name="site" type="xs:string" />
+          <xs:element name="resource" type="xs:string" />
+          <xs:element maxOccurs="unbounded" name="sfcEntity" type="tns:Entity" />
+        </xs:sequence>
+      </xs:complexType>
+      <xs:complexType name="Entity">
+        <xs:sequence>
+          <xs:element name="sfc" type="xs:string" />
+          <xs:element minOccurs="0" name="qty" type="xs:string" />
+        </xs:sequence>
+      </xs:complexType>
+      <xs:complexType name="batchFindWarehouseInventoryResponse">
+        <xs:sequence>
+          <xs:element minOccurs="0" name="return" type="tns:BatchFindWarehouseInventoryResponse" />
+        </xs:sequence>
+      </xs:complexType>
+      <xs:complexType name="BatchFindWarehouseInventoryResponse">
+        <xs:complexContent mixed="false">
+          <xs:extension base="tns:baseResponse">
+            <xs:sequence>
+              <xs:element minOccurs="0" maxOccurs="unbounded" name="sfcRespEntitys" type="tns:ResponseSfcEntity" />
+            </xs:sequence>
+          </xs:extension>
+        </xs:complexContent>
+      </xs:complexType>
+      <xs:complexType name="baseResponse">
+        <xs:sequence>
+          <xs:element minOccurs="0" name="code" type="xs:int" />
+          <xs:element minOccurs="0" name="message" type="xs:string" />
+        </xs:sequence>
+      </xs:complexType>
+      <xs:complexType name="ResponseSfcEntity">
+        <xs:sequence>
+          <xs:element minOccurs="0" name="sfc" type="xs:string" />
+          <xs:element minOccurs="0" name="item" type="xs:string" />
+          <xs:element minOccurs="0" name="qty" type="xs:decimal" />
+          <xs:element minOccurs="0" name="receiveDateTime" type="xs:string" />
+          <xs:element minOccurs="0" name="location" type="xs:string" />
+          <xs:element minOccurs="0" name="shopOrder" type="xs:string" />
+          <xs:element minOccurs="0" name="productionCode" type="xs:string" />
+        </xs:sequence>
+      </xs:complexType>
+    </xs:schema>
+  </wsdl:types>
+  <wsdl:message name="batchFindWarehouseInventoryIn">
+    <wsdl:part name="parameters" element="tns:batchFindWarehouseInventory" />
+  </wsdl:message>
+  <wsdl:message name="batchFindWarehouseInventoryOut">
+    <wsdl:part name="batchFindWarehouseInventoryResponse" element="tns:batchFindWarehouseInventoryResponse" />
+  </wsdl:message>
+  <wsdl:portType name="BatchFindWarehouseInventoryService">
+    <wsdl:operation name="batchFindWarehouseInventory" parameterOrder="parameters">
+      <wsdl:input message="tns:batchFindWarehouseInventoryIn" />
+      <wsdl:output message="tns:batchFindWarehouseInventoryOut" />
+    </wsdl:operation>
+  </wsdl:portType>
+  <wsdl:binding xmlns:soap="http://schemas.xmlsoap.org/wsdl/soap/" name="BatchFindWarehouseInventoryServiceBinding" type="tns:BatchFindWarehouseInventoryService">
+    <soap:binding transport="http://schemas.xmlsoap.org/soap/http" />
+    <wsdl:operation name="batchFindWarehouseInventory">
+      <soap:operation soapAction="" />
+      <wsdl:input>
+        <soap:body use="literal" parts="parameters" />
+      </wsdl:input>
+      <wsdl:output>
+        <soap:body use="literal" />
+      </wsdl:output>
+    </wsdl:operation>
+  </wsdl:binding>
+  <wsdl:service name="BatchFindWarehouseInventoryServiceService">
+    <wsdl:port name="BatchFindWarehouseInventoryServicePort" binding="tns:BatchFindWarehouseInventoryServiceBinding">
+      <address location="http://sjmesep023.catlbattery.com:50300/atlmeswebservice/BatchFindWarehouseInventoryServiceService" xmlns="http://schemas.xmlsoap.org/wsdl/soap/" />
+    </wsdl:port>
+  </wsdl:service>
+</wsdl:definitions>

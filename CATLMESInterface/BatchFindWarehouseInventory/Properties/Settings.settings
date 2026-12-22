@@ -1,0 +1,9 @@
+﻿<?xml version='1.0' encoding='utf-8'?>
+<SettingsFile xmlns="http://schemas.microsoft.com/VisualStudio/2004/01/settings" CurrentProfile="(Default)" GeneratedClassNamespace="BatchFindWarehouseInventory.Properties" GeneratedClassName="Settings">
+  <Profiles />
+  <Settings>
+    <Setting Name="BatchFindWarehouseInventory_BatchFindWarehouseInventory_BatchFindWarehouseInventoryServiceService" Type="(Web Service URL)" Scope="Application">
+      <Value Profile="(Default)">http://sjmesep023.catlbattery.com:50300/atlmeswebservice/BatchFindWarehouseInventoryServiceService</Value>
+    </Setting>
+  </Settings>
+</SettingsFile>

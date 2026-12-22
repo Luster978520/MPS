@@ -1,0 +1,180 @@
+﻿<UserControl x:Class="MPS.Apps.Views.LogQueryDialog"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:MaterialDesign="http://materialdesigninxaml.net/winfx/xaml/themes"
+             xmlns:prism="http://prismlibrary.com/"
+             prism:ViewModelLocator.AutoWireViewModel="True"
+             xmlns:lang="clr-namespace:MPS.Apps"
+             mc:Ignorable="d"
+             d:DesignHeight="520" d:DesignWidth="860">
+    <prism:Dialog.WindowStyle>
+        <Style TargetType="Window">
+            <Setter Property="prism:Dialog.WindowStartupLocation" Value="CenterOwner"/>
+            <Setter Property="WindowStyle" Value="SingleBorderWindow"/>
+            <Setter Property="ShowInTaskbar" Value="False"/>
+            <Setter Property="Width" Value="860"/>
+            <Setter Property="Height" Value="540"/>
+            <Setter Property="ResizeMode" Value="CanResize"/>
+        </Style>
+    </prism:Dialog.WindowStyle>
+    <Grid Margin="16" MinWidth="760" MinHeight="460">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>   <!-- 0: 标题 -->
+            <RowDefinition Height="Auto"/>   <!-- 1: 查询条件 -->
+            <RowDefinition Height="Auto"/>   <!-- 2: 结果说明 -->
+            <RowDefinition Height="*"/>      <!-- 3: 结果表格 -->
+            <RowDefinition Height="Auto"/>   <!-- 4: 关闭 -->
+        </Grid.RowDefinitions>
+
+        <!-- 标题栏 -->
+        <StackPanel Grid.Row="0" Orientation="Horizontal" Margin="0,0,0,12">
+            <MaterialDesign:PackIcon Kind="Magnify" VerticalAlignment="Center" Width="24" Height="24"/>
+            <TextBlock Text="{Binding [Log_Query], Source={x:Static lang:LanguageManager.Instance}}"
+                       FontSize="16" FontWeight="Bold" Margin="8,0,0,0" VerticalAlignment="Center"/>
+        </StackPanel>
+
+        <!-- 查询条件 -->
+        <WrapPanel Grid.Row="1" Margin="0,0,0,12">
+            <TextBlock Text="{Binding [Log_Type], Source={x:Static lang:LanguageManager.Instance}}"
+                       VerticalAlignment="Center" Margin="0,0,8,0"/>
+            <ComboBox Width="100"
+                      ItemsSource="{Binding LogTypes}"
+                      SelectedItem="{Binding SelectedLogType}"
+                      VerticalAlignment="Center" Margin="0,0,16,0"/>
+
+            <TextBlock Text="{Binding [Log_ProductID], Source={x:Static lang:LanguageManager.Instance}}"
+                       VerticalAlignment="Center" Margin="0,0,8,0"/>
+            <TextBox Width="180"
+                     MaterialDesign:HintAssist.Hint="{Binding [Log_ProductIDHint], Source={x:Static lang:LanguageManager.Instance}}"
+                     Style="{StaticResource MaterialDesignFloatingHintTextBox}"
+                     Text="{Binding ProductId, UpdateSourceTrigger=PropertyChanged}"
+                     VerticalAlignment="Center" Margin="0,0,16,0"/>
+
+            <TextBlock Text="{Binding [Log_StartDate], Source={x:Static lang:LanguageManager.Instance}}"
+                       VerticalAlignment="Center" Margin="0,0,8,0"/>
+            <DatePicker Width="120"
+                        MaterialDesign:HintAssist.Hint="yyyy-MM-dd"
+                        Style="{StaticResource MaterialDesignFloatingHintDatePicker}"
+                        SelectedDate="{Binding StartDate}"
+                        VerticalAlignment="Center"/>
+            <MaterialDesign:TimePicker Margin="8,0,16,0"
+                                       Width="120"
+                                       Style="{StaticResource MaterialDesignFloatingHintTimePicker}"
+                                       SelectedTime="{Binding StartTime}"
+                                       Is24Hours="True" VerticalAlignment="Center"/>
+
+            <TextBlock Text="{Binding [Log_EndDate], Source={x:Static lang:LanguageManager.Instance}}"
+                       VerticalAlignment="Center" Margin="0,0,8,0"/>
+            <DatePicker Width="120"
+                        MaterialDesign:HintAssist.Hint="yyyy-MM-dd"
+                        Style="{StaticResource MaterialDesignFloatingHintDatePicker}"
+                        SelectedDate="{Binding EndDate}"
+                        VerticalAlignment="Center"/>
+            <MaterialDesign:TimePicker Margin="8,0,16,0"
+                                       Width="120"
+                                       Style="{StaticResource MaterialDesignFloatingHintTimePicker}"
+                                       SelectedTime="{Binding EndTime}"
+                                       Is24Hours="True" VerticalAlignment="Center"/>
+
+            <Button Style="{StaticResource MaterialDesignRaisedButton}"
+                    Command="{Binding QueryCommand}"
+                    VerticalAlignment="Center">
+                <StackPanel Orientation="Horizontal">
+                    <MaterialDesign:PackIcon Kind="Magnify" VerticalAlignment="Center"/>
+                    <TextBlock Text="{Binding [Log_Query], Source={x:Static lang:LanguageManager.Instance}}"
+                               Margin="4,0,0,0"/>
+                </StackPanel>
+            </Button>
+        </WrapPanel>
+
+        <!-- 结果显示 + 语言切换/导出工具条 -->
+        <DockPanel Grid.Row="2" Margin="0,0,0,8" LastChildFill="True">
+            <TextBlock Text="{Binding ResultSummary}" VerticalAlignment="Center" Foreground="Gray"/>
+            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Margin="16,0,0,0">
+                <TextBlock Text="{Binding [Log_ViewLanguage], Source={x:Static lang:LanguageManager.Instance}}"
+                           VerticalAlignment="Center" Margin="0,0,8,0"/>
+                <ComboBox Width="110"
+                          ItemsSource="{Binding ViewLanguages}"
+                          SelectedItem="{Binding SelectedViewLanguage}"
+                          VerticalAlignment="Center" Margin="0,0,8,0"/>
+                <Button Style="{StaticResource MaterialDesignRaisedButton}"
+                        Command="{Binding ExportCommand}"
+                        Margin="0,0,0,0">
+                    <StackPanel Orientation="Horizontal">
+                        <MaterialDesign:PackIcon Kind="Export" VerticalAlignment="Center"/>
+                        <TextBlock Text="{Binding [Log_Export], Source={x:Static lang:LanguageManager.Instance}}"
+                                   Margin="4,0,0,0"/>
+                    </StackPanel>
+                </Button>
+            </StackPanel>
+        </DockPanel>
+
+        <!-- 查询结果表格 -->
+        <DataGrid Grid.Row="3"
+                  ItemsSource="{Binding Logs}"
+                  AutoGenerateColumns="False"
+                  CanUserAddRows="False"
+                  CanUserDeleteRows="False"
+                  IsReadOnly="True"
+                  AlternationCount="2"
+                  RowHeight="30"
+                  ColumnHeaderHeight="42"
+                  VerticalContentAlignment="Center"
+                  HeadersVisibility="Column"
+                  Margin="0,8,0,0"
+                  BorderBrush="{DynamicResource MaterialDesignDivider}"
+                  BorderThickness="0,1">
+            <DataGrid.ColumnHeaderStyle>
+                <Style TargetType="DataGridColumnHeader">
+                    <Setter Property="Padding" Value="12,10,12,10"/>
+                    <Setter Property="VerticalContentAlignment" Value="Center"/>
+                    <Setter Property="HorizontalContentAlignment" Value="Left"/>
+                </Style>
+            </DataGrid.ColumnHeaderStyle>
+            <DataGrid.RowStyle>
+                <Style TargetType="DataGridRow">
+                    <Setter Property="Background" Value="Transparent"/>
+                    <Style.Triggers>
+                        <DataTrigger Binding="{Binding Result}" Value="0">
+                            <Setter Property="Foreground" Value="{DynamicResource MaterialDesignBody}"/>
+                        </DataTrigger>
+                        <DataTrigger Binding="{Binding Result}" Value="1">
+                            <Setter Property="Foreground" Value="Red"/>
+                        </DataTrigger>
+                    </Style.Triggers>
+                </Style>
+            </DataGrid.RowStyle>
+            <DataGrid.Columns>
+                <DataGridTextColumn Header="{Binding [Log_Time], Source={x:Static lang:LanguageManager.Instance}}"
+                                    Binding="{Binding RecordTime, StringFormat={}{0:yyyy-MM-dd HH:mm:ss}}"
+                                    Width="150"/>
+                <DataGridTextColumn Header="{Binding [Log_ProductID], Source={x:Static lang:LanguageManager.Instance}}"
+                                    Binding="{Binding ProductID}" Width="180"/>
+                <DataGridTextColumn Header="{Binding [Log_Interface], Source={x:Static lang:LanguageManager.Instance}}"
+                                    Binding="{Binding InterfaceName}" Width="100"/>
+                <DataGridTextColumn Header="{Binding [Log_Type], Source={x:Static lang:LanguageManager.Instance}}"
+                                    Binding="{Binding LogType}" Width="60"/>
+                <DataGridTextColumn Header="{Binding [Log_Result], Source={x:Static lang:LanguageManager.Instance}}"
+                                    Binding="{Binding Result}" Width="70"/>
+                <DataGridTextColumn Header="{Binding [Log_Content], Source={x:Static lang:LanguageManager.Instance}}"
+                                    Binding="{Binding Message}" Width="*">
+                    <DataGridTextColumn.ElementStyle>
+                        <Style TargetType="TextBlock">
+                            <Setter Property="TextTrimming" Value="CharacterEllipsis"/>
+                            <Setter Property="ToolTip" Value="{Binding Message}"/>
+                            <Setter Property="VerticalAlignment" Value="Center"/>
+                        </Style>
+                    </DataGridTextColumn.ElementStyle>
+                </DataGridTextColumn>
+            </DataGrid.Columns>
+        </DataGrid>
+
+        <!-- 关闭按钮 -->
+        <Button Grid.Row="4" Style="{StaticResource MaterialDesignRaisedButton}"
+                Command="{Binding CloseCommand}"
+                Content="{Binding [Common_Close], Source={x:Static lang:LanguageManager.Instance}}"
+                HorizontalAlignment="Right" Margin="0,16,0,0" MinWidth="100"/>
+    </Grid>
+</UserControl>
