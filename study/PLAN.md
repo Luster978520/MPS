@@ -32,8 +32,10 @@
 - [ ] **第 3 天　读懂 AppManager 单例**　[进行中 · 继续答题](PROGRESS.md)　模拟两个线程首次获取对象，解释 lock 的作用和日志页为什么用 TryGetInstance()。（AppManager.cs · LogViewModel.cs）
   - [x] 第一轮自测和批改，复查构造函数、单例和线程安全。
   - [x] 第二轮自测和批改，跟读 BusinessCore、BusinessDic、PlcCommunication。
-  - [ ] 完成第三次课堂检验，复查对象共享和按工站查找业务的过程。
-  - [ ] 用工站例子练习 List 和 Dictionary，解释业务类、实例和接口的关系。
+  - [x] [第三次课堂检验](D03-TESTS.md#test3) 83 分。复查对象共享，跟读 BusinessDic 如何按组名查找业务。
+  - [x] [第四次课堂检验](D03-TESTS.md#test4) 84 分。用学生和工站示例练习 List、Dictionary、共享引用与按组名去重。
+  - [ ] [一道变式题](PROGRESS.md#next)　只改第 7 行，重新推算集合数量和对象关系。
+  - [ ] 结合 IPlcInProcess、PlcInProgressBase 和两个具体业务类，解释同一句 Execute(group) 如何进入不同实现。
 - [ ] **第 4 天　用 Prism 创建主窗口**　写出 MainView 需要的构造参数，对照 RegisterTypes 和 Resolve 解释容器如何提供依赖。（App.xaml.cs · MainView.xaml.cs）
 - [ ] **第 5 天　复盘启动与退出顺序**　分两列标出 UI 线程与后台任务。再找出重复启动时的返回点、退出时的通信清理位置。（App.xaml.cs · MainViewModel.cs）
 

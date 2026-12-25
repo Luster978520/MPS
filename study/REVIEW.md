@@ -1,8 +1,8 @@
-# MPS 课堂复习 · 34 问
+# MPS 课堂复习 · 39 问
 
 [返回待答题](PROGRESS.md) · [40 天计划](PLAN.md) · [学习首页](../README.md)
 
-[第 1 课　项目与引用](#lesson1) · [第 2 课　启动流程](#lesson2) · [第 3 课　单例和业务对象](#lesson3)
+[第 1 课　项目与引用](#lesson1) · [第 2 课　启动流程](#lesson2) · [第 3 课　单例和业务对象](#lesson3) · [集合与工站计数](#collections)
 
 先口述答案，再点开问题对照。代码片段用于局部练习。项目行为以对应源码和实际运行配置为准。
 
@@ -437,6 +437,64 @@ motor.Speed = 100;          // 写 Motor.Speed
 `OnTriggerChange` 会检查组名是否存在、请求是否为 true。随后按组名从 `ProcessDics` 获取业务实例。拿到该组的业务执行锁后，才会调用 `Execute(group)`。触发值变成 false 或没拿到锁时，不会在这条路径执行本轮业务。
 
 [建立关联](../MPS.BusinessCore/PlcCommunication.cs#L30) · [检测变化](../MPS.BusinessCore/PlcCommunication.cs#L221) · [查找业务](../MPS.BusinessCore/Business/BusinessCore.cs#L120) · [加锁执行](../MPS.BusinessCore/Business/BusinessCore.cs#L173) · [进站业务示例](../MPS.BusinessCore/Business/General/PlcProcessCheckIn.cs#L29)
+
+</details>
+
+<a name="collections"></a>
+
+## 第 3 课补充 · 集合和工站计数
+
+[本轮成绩和逐行推演](D03-TESTS.md#test4) · [当前待答题](PROGRESS.md#next)
+
+<details>
+<summary>35. 列表里三个元素，为什么只创建了两个学生？</summary>
+
+`new List<Student> { s1, s2, s1 }` 存入三个引用。第 0 和第 2 个位置都保存 s1，第 1 个位置保存 s2。若执行 `students[1].Name = "李超";`，随后通过 s2 读取姓名也会得到「李超」。不同索引可以存放相同引用。
+
+</details>
+
+<details>
+<summary>36. 通过 OP30 改了 IP，为什么 OP10 也跟着变？</summary>
+
+看添加时传入的第二个参数。两次都传入 plc1，修改的就是同一个对象。
+
+```csharp
+plcDic.Add("OP10", plc1);
+plcDic.Add("OP30", plc1);
+var plc = plcDic["OP30"];
+plc.Ip = "192.168.1.88";
+```
+
+从 OP10、OP30、plc1 和 plc 读取的 Ip 都是 `192.168.1.88`。把修改语句换成 `plc = new PLC("192.168.1.88");` 则只会让局部变量指向新对象，字典里的两个条目仍然指向原对象。
+
+</details>
+
+<details>
+<summary>37. 列表越界、重复 Add 和按缺失键读取分别有什么表现？</summary>
+
+- `List<T>` 索引从 0 到 Count − 1。读 `names[names.Count]` 会抛 `ArgumentOutOfRangeException`。
+- 字典重复添加同一个键时，`Add` 会抛 `ArgumentException`。不同键可以保存相同的值。
+- 字典按不存在的键用索引器读取时会抛 `KeyNotFoundException`。键可能缺失时可使用 `TryGetValue` 检查。
+
+以上均为运行时行为。把整数传给 `List<string>.Add` 则无法通过编译。
+
+</details>
+
+<details>
+<summary>38. 同一工站配置两个 Step，为什么两个集合都只增加一项？</summary>
+
+`seenGroups` 用 `StringComparer.OrdinalIgnoreCase` 比较组名。第二次尝试添加相同组名时，HashSet 的 Add 返回 false，取反后执行 continue。本次迭代不会调用 Create，也不会给 ProcessDics 或 PlcGroups 添加第二项。Step 和业务类名都没有参与这个去重判断。
+
+[项目中的判断与两次添加](../MPS.BusinessCore/Business/BusinessDic.cs#L185)
+
+</details>
+
+<details>
+<summary>39. 怎样分别数出配置行、业务类和业务对象的数量？</summary>
+
+数原表时保留每一行。数业务类时合并相同的 BusinessType。数本次初始化的对象时，沿着判断条件走一遍，记录实际成功调用构造函数的次数。第四次课堂检验的原表有 7 行、3 种业务类、5 个不同变量组，每组各创建 1 个业务对象。
+
+[七行配置的逐行推演](D03-TESTS.md#trace) · [创建实例的代码](../MPS.BusinessCore/Business/BusinessDic.cs#L61)
 
 </details>
 

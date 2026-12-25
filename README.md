@@ -1,6 +1,6 @@
 # MPS 上位机 · 项目学习
 
-[**继续上课 → 学习进度与待答题**](study/PROGRESS.md)　·　[40 天计划](study/PLAN.md)　·　[复习问答](study/REVIEW.md)
+[**继续上课 → 学习进度与待答题**](study/PROGRESS.md)　·　[40 天计划](study/PLAN.md)　·　[复习问答](study/REVIEW.md)　·　[第三课检验记录](study/D03-TESTS.md)
 
 用 C#、WPF 和 Prism 读懂这套 .NET Framework 4.8 上位机。从应用启动跟到工站响应 PLC 请求，最后独立完成一个模拟电压检测工站。
 
@@ -9,7 +9,7 @@
 在能访问此私有仓库的新对话中，复制下面这句话即可。
 
 ```text
-请用 GitHub 读取私有仓库 Luster978520/MPS 的 main 分支 study/PROGRESS.md，按里面的进度继续教我。先出下一道待答题，等我回答再批改。
+请用 GitHub 读取私有仓库 Luster978520/MPS 的 main 分支 study/PROGRESS.md，按里面的进度继续教我。有待答题时先出一题，等我回答再批改。进入新知识时请先结合项目讲解。
 ```
 
 如果已经写好答案，把答案一起发过去，末尾加一句「先批改我已提交的题」。如果新对话读不到私有仓库，在登录 GitHub 后打开 [PROGRESS.md](study/PROGRESS.md)，复制正文或把这个文件发到对话里。它包含当前题目和读题所需的代码。
