@@ -1,8 +1,8 @@
 # MPS 项目学习计划
 
-[继续上课](PROGRESS.md) · [问答与错题](REVIEW.md) · [项目开发文档](../MPS开发文档.md) · [返回首页](../README.md)
+[继续上课](PROGRESS.md) · [教学方式](TEACHING.md) · [问答与错题](REVIEW.md) · [项目开发文档](../MPS开发文档.md) · [返回首页](../README.md)
 
-每周 5 天，每天约 1.5–2 小时，共 40 天。这里的「天」表示学习单元，可以分多次对话完成。按整天勾选，课内的小项单独记录。提前读过的内容，后续到对应周再结合实际案例复习和验证。
+每周 5 天，每天约 1.5–2 小时，共 40 天。这里的「天」表示学习单元，可以分多次对话完成。先讲解，一次给出整组问题，集中作答后统一批改、分析薄弱点并补讲。按整天勾选，课内的小项单独记录。提前读过的内容，后续到对应周再结合实际案例复习和验证。
 
 ## 8 周计划表
 
@@ -29,12 +29,12 @@
 
 - [x] **第 1 天　认识解决方案与项目引用**　画出主程序、业务层和通信层的引用方向，写下各自生成的文件名。（MPS.sln · MPS.Apps.csproj）
 - [x] **第 2 天　跟读 WPF 启动流程**　从生成的 Main() 追到 CreateShell()，解释日志初始化为什么放在基类调用前。（App.g.cs · App.xaml.cs）
-- [ ] **第 3 天　读懂 AppManager 单例**　[进行中 · 继续答题](PROGRESS.md)　模拟两个线程首次获取对象，解释 lock 的作用和日志页为什么用 TryGetInstance()。（AppManager.cs · LogViewModel.cs）
+- [ ] **第 3 天　读懂 AppManager 单例**　[进行中 · 接着学习](PROGRESS.md)　模拟两个线程首次获取对象，解释 lock 的作用和日志页为什么用 TryGetInstance()。（AppManager.cs · LogViewModel.cs）
   - [x] 第一轮自测和批改，复查构造函数、单例和线程安全。
   - [x] 第二轮自测和批改，跟读 BusinessCore、BusinessDic、PlcCommunication。
   - [x] [第三次课堂检验](D03-TESTS.md#test3) 83 分。复查对象共享，跟读 BusinessDic 如何按组名查找业务。
   - [x] [第四次课堂检验](D03-TESTS.md#test4) 84 分。用学生和工站示例练习 List、Dictionary、共享引用与按组名去重。
-  - [ ] [一道变式题](PROGRESS.md#next)　只改第 7 行，重新推算集合数量和对象关系。
+  - [ ] [下一组综合练习](PROGRESS.md#next)　把第 7 行改为 OP60 的变式纳入整组，复查集合数量和对象关系。
   - [ ] 结合 IPlcInProcess、PlcInProgressBase 和两个具体业务类，解释同一句 Execute(group) 如何进入不同实现。
 - [ ] **第 4 天　用 Prism 创建主窗口**　写出 MainView 需要的构造参数，对照 RegisterTypes 和 Resolve 解释容器如何提供依赖。（App.xaml.cs · MainView.xaml.cs）
 - [ ] **第 5 天　复盘启动与退出顺序**　分两列标出 UI 线程与后台任务。再找出重复启动时的返回点、退出时的通信清理位置。（App.xaml.cs · MainViewModel.cs）

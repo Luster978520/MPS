@@ -2,9 +2,11 @@
 
 **第 1 周 · 第 3 课进行中**　｜　已完成 2 / 40 天（5%）
 
-**[继续答题 → 第 7 行换一个组名](#next)**
+> **新窗口请沿用整组教学。** 先用简体中文讲清原理和 MPS 项目代码，再在同一条回复里发完多道大题和相关小问。等我集中回答后，统一批改、评分，结合多题证据分析薄弱点，针对性补讲并给出一组变式题。讲解中间不用停下来等我逐个回答。手机和电脑都按这个节奏进行。
 
-第三课前四次检验都已批改。当前只留一道巩固题，答完后讲 `IPlcInProcess` 接口与多态。第三课结束后回到第 4 天的 Prism 依赖注入。
+**[下一组 · 接口、多态与 OP60 变式](#next)**　｜　[详细教学方式](TEACHING.md)
+
+第三课前四次检验都已批改。下一段先讲 `IPlcInProcess` 接口与多态，原来留下的 OP60 变式保留在整组检验中。若已带来作答，优先沿用我最新提交的内容。第三课结束后回到第 4 天的 Prism 依赖注入。
 
 [40 天清单](PLAN.md) · [检验与批改记录](D03-TESTS.md) · [本轮错题](REVIEW.md#collections) · [手机使用说明](../README.md)
 
@@ -32,7 +34,56 @@
 
 <a name="next"></a>
 
-## 下一题 · 只改第 7 行
+## 下一组 · 接口、多态与工站业务
+
+以下是下一轮教学安排，尚未计分。原第三、第四次试卷已经批改，保留作复习用。
+
+### 先讲解
+
+先用一个简单的 C# 例子把接口约定、具体对象和实际调用的方法联系起来，再回到项目。讲解时围绕两个问题展开。
+
+- 为什么同一个 `Dictionary<string, IPlcInProcess>` 能存进站、首件和数据采集对象？
+- 为什么同一句 `plcProgress.Execute(group)` 可以执行不同业务类的代码？
+
+读码顺序为 [接口约定](../MPS.BusinessCore/Business/IPlcInProcess.cs#L10) → [抽象基类](../MPS.BusinessCore/Business/PlcInProgressBase.cs#L19) → [进站实现](../MPS.BusinessCore/Business/General/PlcProcessCheckIn.cs#L29) 和 [首件实现](../MPS.BusinessCore/Business/General/PlcProcessFirstArticle.cs#L38) → [按工站查找](../MPS.BusinessCore/Business/BusinessCore.cs#L120) → [持锁执行](../MPS.BusinessCore/Business/BusinessCore.cs#L173)。
+
+只在手机上看本文时，可以先用下面的类声明和方法签名讲解。这里省略了其他成员和实现，展示的是结构。
+
+```csharp
+public interface IPlcInProcess
+{
+    void Execute(Group group);
+}
+
+public abstract class PlcInProgressBase : IPlcInProcess
+{
+    public virtual void Execute(Group group) { /* 省略 */ }
+}
+
+public class PlcProcessCheckIn : PlcInProgressBase
+{
+    public override void Execute(Group group) { /* 进站 */ }
+}
+
+public class PlcProcessFirstArticle : PlcInProgressBase
+{
+    public override void Execute(Group group) { /* 首件 */ }
+}
+```
+
+### 讲完后一次发出整组检验
+
+下面是组卷提纲。请在同一条回复中给出完整代码、前提、各题的小问和分值，先不附答案。可沿用这份 100 分的分配。
+
+| 大题 | 分值 | 出题方向 |
+|---|---:|---|
+| 一、基础判断 | 15 | 给出几种接口、抽象类、具体类的声明或实例化写法，分别判断能否编译并说明理由 |
+| 二、逐行推演 | 20 | 用两个实现类和一个接口变量，比较改写字段与重新赋值，预测输出 |
+| 三、项目源码 | 20 | 跟读 IPlcInProcess、PlcInProgressBase 和两个业务类，解释声明类型、实际类型和 Execute 的调用 |
+| 四、集合复习 | 20 | 把下方 OP60 配置、代码和三个小问作为本组第四题，与其余题一起发出 |
+| 五、工站应用 | 25 | 换一个模拟工站和触发条件，从组名追踪到业务实例与实际调用，分析提前返回分支 |
+
+### 第四题素材 · 只改第 7 行
 
 原题的练习配置如下。假设所有配置完整、变量组都能获取、业务对象均能成功创建。
 
@@ -66,41 +117,8 @@ if (process != null)
 2. `ProcessDics.Count` 和 `PlcGroups.Count` 分别是多少？
 3. OP50 和 OP60 的业务类型相同吗？`object.ReferenceEquals(ProcessDics["OP50"], ProcessDics["OP60"])` 返回什么？请结合创建过程说明。
 
-手机作答格式可用「跳过第 __ 行，创建 __ 次，字典 __ 项，列表 __ 项，类型 __，引用比较 __，因为……」。
+### 收到整组答案后
 
-## 新对话教学说明
+按题号集中批改，给出分项成绩和具体代码依据。将第二、四题的对象变化放在一起看，将第三、五题的调用过程放在一起看。用本次答案判断哪些问题仍然存在，重点补讲有证据的薄弱点，再给一组关联练习。若我明确表示正在分条作答，等我发完再统一批改。
 
-我用简体中文学习自己的 MPS 工程。请从上面的变式题接续，已提交答案时先批改。第三、第四次原卷已经做完，无需重新出卷。一次只问一道，等我答完再给结论。批改时先说对错，再指出具体代码和可观察的结果。
-
-下一段用 `IPlcInProcess` 讲接口和多态。先回顾第三课的两个问题，再对照真实源码讲解，最后给一小题。
-
-- 为什么同一个 `Dictionary<string, IPlcInProcess>` 能存进站、首件和数据采集对象？
-- 为什么同一句 `plcProgress.Execute(group)` 可以执行不同业务类的代码？
-
-读码顺序为 [接口约定](../MPS.BusinessCore/Business/IPlcInProcess.cs#L10) → [抽象基类](../MPS.BusinessCore/Business/PlcInProgressBase.cs#L19) → [进站实现](../MPS.BusinessCore/Business/General/PlcProcessCheckIn.cs#L29) 和 [首件实现](../MPS.BusinessCore/Business/General/PlcProcessFirstArticle.cs#L38) → [按工站查找](../MPS.BusinessCore/Business/BusinessCore.cs#L120) → [持锁执行](../MPS.BusinessCore/Business/BusinessCore.cs#L173)。
-
-只在手机上看本文时，可以先用下面的类声明和方法签名讲解。这里省略了其他成员和实现，展示的是结构。
-
-```csharp
-public interface IPlcInProcess
-{
-    void Execute(Group group);
-}
-
-public abstract class PlcInProgressBase : IPlcInProcess
-{
-    public virtual void Execute(Group group) { /* 省略 */ }
-}
-
-public class PlcProcessCheckIn : PlcInProgressBase
-{
-    public override void Execute(Group group) { /* 进站 */ }
-}
-
-public class PlcProcessFirstArticle : PlcInProgressBase
-{
-    public override void Execute(Group group) { /* 首件 */ }
-}
-```
-
-本轮分数依据课堂作答。OP 编号均为练习配置，输出用独立 C# 示例核对，未连接 PLC、MES 或数据库。需要保存时，按我的要求更新 GitHub 学习文档。
+以我的最新作答为准。这里的 OP 编号都是练习配置，之前的输出用独立 C# 示例核对，未连接 PLC、MES 或数据库。需要保存时，按我的要求更新 GitHub 学习文档。
