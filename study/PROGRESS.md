@@ -6,9 +6,9 @@
 
 > **每轮主动同步。** 先读 GitHub 上的最新进度，回复前将本轮 MPS 学习变化按[同步说明](TEACHING.md#sync)写回学习文档。保留其他窗口的更新，只记学习摘要，不上传聊天原文。核对后给出提交链接。无变化或写入失败时如实说明。
 
-**[继续作答 · 第 4 课第一组](#next)**　｜　[详细教学方式](TEACHING.md)
+**[继续作答 · 第 4 课第二组](#next)**　｜　[详细教学方式](TEACHING.md)
 
-第三课已完成。第四课已讲构造注入、注册和解析、单例引用与 Loaded 首次导航。第一组一至五待答，交卷后统一评分、分析和补讲。
+第三课已完成。第四课已讲构造注入、注册和解析、单例引用与 Loaded 首次导航。第一组 78 分，已批改补讲。第二组三题待答。
 
 [40 天清单](PLAN.md) · [检验与批改记录](D03-TESTS.md) · [集合复习](REVIEW.md#collections) · [手机使用说明](../README.md)
 
@@ -16,7 +16,58 @@
 
 ## 第 4 课 · Prism 依赖注入
 
-### 第一组 · 100 分（全部待答）
+### 第一组批改 · 78/100
+
+| 题 | 分项 | 核对依据 |
+|---|---|---|
+| 一 | 5+5=10/15 | 看出缺参数。无参调用编译失败，接口不能直接 new。调用者传入 manager 或容器解析依赖，返回窗口实例。 |
+| 二 | 9+4+4=17/20 | 最终 D、D、C、False。第 4 行原对象变 B，第 5 行只有 r 改指新对象，第 6 行 x、y 共享的对象变 D。Reader 共两个。 |
+| 三 | 7+7+4=18/20 | 单例 X、True、1 个，瞬时 0、False、2 个。var 按 Resolve<IReader>() 的声明返回类型推断为 IReader，实际为 Reader。 |
+| 四 | 4+4+7=15/20 | 两次均为 UserActivityMonitor，同一单例引用，True。Prism 创建窗口时提供区域管理器，活动监控服务不是导航目标。B C D A 正确，_vm 为空时跳过 A。 |
+| 五 | 11+7=18/25 | A 注册方向正确，解析参数失败时构造函数体还没执行，修复后检查构造参数和返回点。B 再注册 IReader 无法给 vm 赋值，追踪 DataContext 类型、字段赋值时机及 Loaded 时的引用。 |
+
+补讲重点：编译检查与运行时解析、变量类型与实例身份、共享对象的最后一次写入。单例在第三题判断正确，第四题迁移不稳。第二题漏跟踪写入与第三课表现相似。
+
+### 第二组 · 变式三题（100 分，待集中作答）
+
+以下均为模拟题。Reader 实现 IReader，有公开无参构造，接口有可读写的 string Code，初值 "0"。
+
+**一（30 分）** Page 只有公开构造函数 Page(IReader reader)。容器能创建 Page，接口必须显式注册。每行独立判断编译失败、运行时解析失败或成功，说明理由。A、B、C 均未注册 IReader，D 已注册 IReader → Reader。
+
+```csharp
+new Page();                         // A
+new Page(new IReader());            // B
+container.Resolve<Page>();          // C
+var p = container.Resolve<Page>();  // D
+```
+
+D 中 p 的编译时类型是什么？构造参数接收到的对象实际类型是什么？
+
+**二（40 分）** 同一空容器只注册 RegisterSingleton<IReader, Reader>()，按顺序执行。
+
+```csharp
+var a = container.Resolve<IReader>();
+var b = container.Resolve<IReader>();
+b.Code = "M";
+a = new Reader { Code = "N" };
+var c = container.Resolve<IReader>();
+c.Code = "P";
+```
+
+写出 a 的编译时类型、第 3 行后 a.Code、最终 a/b/c 的 Code、ReferenceEquals(a,b) 和 ReferenceEquals(b,c) 的结果。共创建几个 Reader？说明每次写入影响谁。
+
+**三（30 分）** 模拟窗口构造时 DataContext 为 null，顺序如下，期间无其他赋值。StationVM 是类，Start 返回 void。
+
+```csharp
+vm = DataContext as StationVM; // 构造时，vm 是 StationVM 字段
+DataContext = new StationVM(); // 构造结束后
+vm?.Start();                   // Loaded 中
+```
+
+Loaded 时 DataContext 和 vm 各是什么？Start 是否执行？说明原因，给出一种修复写法和两个断点验证位置。
+
+<details><summary>第一组原题（已批改）</summary>
+
 
 #### 一、创建主窗口（15 分，沿用课前题）
 
@@ -97,6 +148,8 @@ Console.WriteLine(object.ReferenceEquals(a, b));
 
 以上仅为源码推演和模拟题，未运行现场程序。
 
+</details>
+
 ## 课堂记录
 
 | 课程 | 各次成绩（满分 100） | 进度 |
@@ -104,7 +157,7 @@ Console.WriteLine(object.ReferenceEquals(a, b));
 | 1　解决方案、引用和分层 | 86 → 81 | 已完成 |
 | 2　WPF 启动和 Prism | 76 → 95 → 100 → 90 | 已完成 |
 | 3　单例、业务对象和集合 | 84 → 82 → 83 → 84 | 已完成 |
-| 4　Prism 依赖注入 | — | [第一组一至五待答](#next) |
+| 4　Prism 依赖注入 | 78 | [第二组三题待答](#next) |
 
 - **第 1 课**　能区分项目引用、命名空间与部署依赖，练过把条码校验从界面里分离出来。
 - **第 2 课**　跟读过生成的 `Main()`、`App.OnStartup`、`StartupGuard` 和主窗口创建。第 4 天再看容器如何提供构造参数。
