@@ -499,3 +499,11 @@ plc.Ip = "192.168.1.88";
 </details>
 
 [继续上课](PROGRESS.md) · [回到学习计划](PLAN.md)
+
+
+## 第 4 课补充笔记 · 类型与赋值时机
+
+- `var a = container.Resolve<IReader>();` 的编译时类型是 IReader。容器提供的实例可以是 Reader。var 与弱引用无关。
+- `vm = DataContext as StationVM;` 只在执行时读取一次。若当时为空，之后给 DataContext 赋值不会更新 vm。调试时在赋值后及 Loaded 调用前对照两个值。若要使用加载时的上下文，可在 Loaded 中写 `if (DataContext is StationVM current) current.Start();`。
+
+[第四课练习](PROGRESS.md#next)
