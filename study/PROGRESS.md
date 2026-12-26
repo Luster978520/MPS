@@ -6,9 +6,9 @@
 
 > **每轮主动同步。** 先读 GitHub 上的最新进度，回复前将本轮 MPS 学习变化按[同步说明](TEACHING.md#sync)写回学习文档。保留其他窗口的更新，只记学习摘要，不上传聊天原文。核对后给出提交链接。无变化或写入失败时如实说明。
 
-**[继续作答 · 第 4 课课前思考题 1](#next)**　｜　[详细教学方式](TEACHING.md)
+**[继续作答 · 第 4 课第一组](#next)**　｜　[详细教学方式](TEACHING.md)
 
-第三课已完成。第四课从 Prism 创建主窗口开始，课前思考题 1 已出题，待作答。
+第三课已完成。第四课已讲构造注入、注册和解析、单例引用与 Loaded 首次导航。第一组一至五待答，交卷后统一评分、分析和补讲。
 
 [40 天清单](PLAN.md) · [检验与批改记录](D03-TESTS.md) · [集合复习](REVIEW.md#collections) · [手机使用说明](../README.md)
 
@@ -16,7 +16,9 @@
 
 ## 第 4 课 · Prism 依赖注入
 
-### 课前思考题 1 · 创建主窗口（待作答）
+### 第一组 · 100 分（全部待答）
+
+#### 一、创建主窗口（15 分，沿用课前题）
 
 在 [App.xaml.cs 的 `CreateShell()`](../MPS.Apps/App.xaml.cs#L223) 中，创建主窗口的语句如下。
 
@@ -43,7 +45,57 @@ return new MainView();
 
 **修改后能否通过编译？请结合 `MainView` 的构造函数说明理由。**
 
-本题只做读码推演，先作答再批改。
+补充独立判断：假设已有有效的 IRegionManager manager，改用 `return new MainView(manager);` 能否编译？谁提供参数？
+
+#### 二、跟踪引用（20 分）
+
+模拟代码，按顺序执行。Reader 是类，Code 为可读写字符串属性。
+
+```csharp
+class Panel
+{
+    public Reader Device;
+    public Panel(Reader input) { Device = input; }
+}
+// 以下在方法内
+Reader r = new Reader { Code = "A" };
+Panel x = new Panel(r);
+Panel y = new Panel(r);
+r.Code = "B";
+r = new Reader { Code = "C" };
+y.Device.Code = "D";
+```
+
+写出 x.Device.Code、y.Device.Code、r.Code 和 object.ReferenceEquals(x.Device, r)。哪行让 r 改指另一个对象？共创建几个 Reader？
+
+#### 三、两种注册（20 分）
+
+模拟容器，两次实验各从空容器开始。Reader 实现 IReader，具有公开无参构造，Code 初值为 "0"，接口允许读写 Code。A 用 RegisterSingleton<IReader, Reader>()，B 用 Register<IReader, Reader>()（每次新建）。分别执行：
+
+```csharp
+var a = container.Resolve<IReader>();
+a.Code = "X";
+var b = container.Resolve<IReader>();
+Console.WriteLine(b.Code);
+Console.WriteLine(object.ReferenceEquals(a, b));
+```
+
+各输出什么？各创建几个 Reader？两次实验中 a 的编译时类型和实际对象类型分别是什么？
+
+#### 四、回到源码（20 分）
+
+对照 [RegisterTypes](../MPS.Apps/App.xaml.cs#L384)、CreateShell 和 [MainView](../MPS.Apps/Views/Layout/MainView.xaml.cs#L19)。同一容器按项目注册连续解析两次 IUserActivityMonitor，预计具体类型和引用关系如何？能否凭这条注册解释 region 的来源？将 Resolve 开始、保存 region、Loaded 回调、调用 InitializeNavigation 按正常路径排序，说明最后一步的空值条件。
+
+#### 五、模拟排障（25 分）
+
+假设 StationView 只有公开构造函数 StationView(IReader reader)，构造体内先记录“进入构造”，再保存 reader。容器能创建具体类，接口必须显式注册，无其他错误。两次独立启动均调用 container.Resolve<StationView>()。
+
+- A 未注册 IReader，解析报无法提供 IReader，没有“进入构造”。
+- B 已正确注册，出现“进入构造”，窗口已显示。Loaded 内执行 vm?.Start()，已确认此时 vm 为 null。
+
+各自执行到哪里？各给出一个修复方向和一个验证点。B 再注册一次 IReader 能否解决？说明理由。
+
+以上仅为源码推演和模拟题，未运行现场程序。
 
 ## 课堂记录
 
@@ -52,7 +104,7 @@ return new MainView();
 | 1　解决方案、引用和分层 | 86 → 81 | 已完成 |
 | 2　WPF 启动和 Prism | 76 → 95 → 100 → 90 | 已完成 |
 | 3　单例、业务对象和集合 | 84 → 82 → 83 → 84 | 已完成 |
-| 4　Prism 依赖注入 | — | [课前思考题 1 待作答](#next) |
+| 4　Prism 依赖注入 | — | [第一组一至五待答](#next) |
 
 - **第 1 课**　能区分项目引用、命名空间与部署依赖，练过把条码校验从界面里分离出来。
 - **第 2 课**　跟读过生成的 `Main()`、`App.OnStartup`、`StartupGuard` 和主窗口创建。第 4 天再看容器如何提供构造参数。
