@@ -507,3 +507,7 @@ plc.Ip = "192.168.1.88";
 - `vm = DataContext as StationVM;` 只在执行时读取一次。若当时为空，之后给 DataContext 赋值不会更新 vm。调试时在赋值后及 Loaded 调用前对照两个值。若要使用加载时的上下文，可在 Loaded 中写 `if (DataContext is StationVM current) current.Start();`。
 
 [第四课练习](PROGRESS.md#next)
+
+### 第 4 课 · as 与 is
+
+接口能声明方法。调用前看接口是否包含目标成员。转换后要保存结果，用 `var r = x as Reader; r?.Reset();`。只在匹配时调用，用 `if (x is Reader r) r.Reset();`。若需更新字段，直接给字段赋值，局部变量不会自动更新字段。
