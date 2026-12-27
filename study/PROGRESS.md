@@ -6,15 +6,40 @@
 
 > **每轮主动同步。** 先读 GitHub 上的最新进度，回复前将本轮 MPS 学习变化按[同步说明](TEACHING.md#sync)写回学习文档。保留其他窗口的更新，只记学习摘要，不上传聊天原文。核对后给出提交链接。无变化或写入失败时如实说明。
 
-**[继续作答 · 第 4 课第三组](#next)**　｜　[详细教学方式](TEACHING.md)
+**[继续作答 · 第 4 课第四组](#next)**　｜　[详细教学方式](TEACHING.md)
 
-第三课已完成。第四课已讲构造注入、注册和解析、单例引用与 Loaded 首次导航。第一组 78 分，已批改补讲。第二组 63 分，已补讲，第三组两题待答。
+第三课已完成。第四课已讲构造注入、注册和解析、单例引用与 Loaded 首次导航。第一组 78 分，已批改补讲。第二组 63 分，已补讲，第三组 91 分，第四组两题待答。
 
 [40 天清单](PLAN.md) · [检验与批改记录](D03-TESTS.md) · [集合复习](REVIEW.md#collections) · [手机使用说明](../README.md)
 
 <a name="next"></a>
 
 ## 第 4 课 · Prism 依赖注入
+
+### 第三组批改 · 91/100
+
+- 一 39/40（18+11+10）。三组编译时类型和实际类型全部正确。x、z 共享实例，共两个 Reader。x 不能直接调用 Reset 的准确理由是 IReader 未声明 Reset，接口可以声明方法。额外尝试的转换语法需修正。
+- 二 52/60（10+18+14+10）。第 3 行读乙，引用表全对，第 5 行打印乙未明确写出。原程序 ReferenceEquals 为 False。Loaded 中重新读取并判空的思路正确，但混用了 as 与 is，不能编译。题设没有说明 Prism 预先赋过值。
+- 类型推断与对象追踪明显进步。补讲：`var current = DataContext as StationVM; current?.Start();` 或 `if (DataContext is StationVM current) current.Start();`。局部变量不会更新同名或其他字段。
+
+### 第四组 · 两题待答（100 分）
+
+**一（40 分）** IScanner 只声明 void Scan()，Scanner 实现它且另有公开实例方法 Calibrate()。给定 IScanner s = new Scanner(); 独立判断下列各行能否编译并说明理由（每行 10 分）。再将 C 改成使用 as 的安全调用，要求 s 为空或指向其他实现时跳过（10 分）。
+
+```csharp
+s.Scan();                                   // A
+s.Calibrate();                              // B
+if (s is Scanner device) device.Calibrate(); // C
+```
+
+**二（60 分）** 假设 Prism 能解析 MainView，唯一构造函数为 MainView(IRegionManager region)。模拟 Loaded 代码如下，_vm 是 MainViewModel 字段，最初指向旧对象 A，DataContext 当前指向新对象 B，两者都是 MainViewModel，InitializeNavigation() 不改引用。
+
+```csharp
+if (DataContext is MainViewModel current)
+    current.InitializeNavigation();
+```
+
+调用谁？之后 _vm 指向谁（15 分）？改写为每次 Loaded 都更新 _vm，若上下文为空或类型不符，清空旧引用且不调用导航（25 分）。结合 MPS 的 RegisterTypes、Container.Resolve<MainView>() 和构造函数，解释 region 何时由谁提供，是否来自 IUserActivityMonitor 的注册（20 分）。
 
 ### 第二组批改 · 63/100
 
@@ -23,7 +48,7 @@
 - 三 7/30（4+0+0+3）。Loaded 时 DataContext 有值，vm 仍为 null，跳过 Start，无空引用异常。应在 Loaded 重新读取当前上下文，赋值后和调用前同时观察两者。
 - 已补讲：按方法声明推断类型，区分改属性与换引用，普通赋值只读取当时的值。共享实例推演有进步，重点复测类型与赋值时机。
 
-### 第三组 · 两题待答（100 分）
+### 第三组 · 已批改（100 分）
 
 **一（40 分）** Reader 实现 IReader，两者都有可读写的 string Code，Reader 另有公开的 Reset()。给定方法和调用：
 
@@ -189,7 +214,7 @@ Console.WriteLine(object.ReferenceEquals(a, b));
 | 1　解决方案、引用和分层 | 86 → 81 | 已完成 |
 | 2　WPF 启动和 Prism | 76 → 95 → 100 → 90 | 已完成 |
 | 3　单例、业务对象和集合 | 84 → 82 → 83 → 84 | 已完成 |
-| 4　Prism 依赖注入 | 78 → 63 | [第三组两题待答](#next) |
+| 4　Prism 依赖注入 | 78 → 63 → 91 | [第四组两题待答](#next) |
 
 - **第 1 课**　能区分项目引用、命名空间与部署依赖，练过把条码校验从界面里分离出来。
 - **第 2 课**　跟读过生成的 `Main()`、`App.OnStartup`、`StartupGuard` 和主窗口创建。第 4 天再看容器如何提供构造参数。
