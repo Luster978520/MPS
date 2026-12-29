@@ -511,3 +511,11 @@ plc.Ip = "192.168.1.88";
 ### 第 4 课 · as 与 is
 
 接口能声明方法。调用前看接口是否包含目标成员。转换后要保存结果，用 `var r = x as Reader; r?.Reset();`。只在匹配时调用，用 `if (x is Reader r) r.Reset();`。若需更新字段，直接给字段赋值，局部变量不会自动更新字段。
+
+
+### 第 4 课 · 接口调用与清空旧引用
+
+- 接口变量能否直接调用方法，先查接口声明。实际对象有额外方法时，可以用 `if (s is Scanner device) device.Calibrate();`。
+- DataContext 是属性。模拟加载时要求无效上下文清空旧字段，使用 `_vm = DataContext as MainViewModel;`，再调用 `_vm?.InitializeNavigation();`。转换失败时赋值仍发生。不要写 `dc? as`。
+
+[第四组批改与课后练习](PROGRESS.md#next)
