@@ -1,20 +1,72 @@
 # MPS 学习进度
 
-**第 1 周 · 第 4 课已完成**　｜　已完成 4 / 40 天（10%）
+**第 1 周 · 第 5 课进行中**　｜　已完成 4 / 40 天（10%）
 
 > **新窗口请沿用整组教学。** 先用简体中文讲清原理和 MPS 项目代码，再在同一条回复里发完多道大题和相关小问。等我集中回答后，统一批改、评分，结合多题证据分析薄弱点，针对性补讲并给出一组变式题。讲解中间不用停下来等我逐个回答。手机和电脑都按这个节奏进行。
 
 > **每轮主动同步。** 先读 GitHub 上的最新进度，回复前将本轮 MPS 学习变化按[同步说明](TEACHING.md#sync)写回学习文档。保留其他窗口的更新，只记学习摘要，不上传聊天原文。核对后给出提交链接。无变化或写入失败时如实说明。
 
-**[继续作答 · 第 4 课课后练习](#next)**　｜　[详细教学方式](TEACHING.md)
+**[继续作答 · 第 5 课第一组](#next)**　｜　[详细教学方式](TEACHING.md)
 
-第四课已完成，第四组 85 分。已能说明 Prism 创建主窗口的过程。课后两题巩固接口成员与字段更新，批改后接第 5 课启动与退出流程。
+第四课课后练习 74 分，已批改补讲。第五课已讲启动、后台初始化和退出清理，第一组四题待集中作答。
 
 [40 天清单](PLAN.md) · [检验与批改记录](D03-TESTS.md) · [集合复习](REVIEW.md#collections) · [手机使用说明](../README.md)
 
 <a name="next"></a>
 
+## 第 5 课 · 启动与退出顺序
+
+本轮已讲 App.OnStartup、CreateShell 的拦截分支、两个后台初始化入口和正常退出路径。分开记录“发起调用”和“工作完成”。源码阅读不代表现场验证。本轮未运行 MPS。
+
+- [OnStartup](../MPS.Apps/App.xaml.cs#L57) 先初始化日志和协议等，调用基类进入 Prism，正常返回后应用日志配置、检查布局、发起预热。[CreateShell](../MPS.Apps/App.xaml.cs#L215) 调用 [StartupGuard](../MPS.Apps/App.xaml.cs#L451)，返回 true 时给出原因并结束进程。
+- [MainViewModel 构造函数](../MPS.Apps/ViewModels/Layout/MainViewModel.cs#L132) 发起 InitializeCoreAsync，它在 Task.Run 里连接数据库、初始化角色并取 AppManager。[预热任务](../MPS.Apps/App.xaml.cs#L131) 也会取 [AppManager 单例](../MPS.Apps/AppManager.cs#L23)。调度顺序不保证完成顺序。
+- [关闭按钮](../MPS.Apps/ViewModels/Layout/MainViewModel.cs#L907) 确认后排入 UI Dispatcher，先请求停止通信，再调用 Shutdown。[系统关闭入口](../MPS.Apps/Views/Layout/MainView.xaml.cs#L50) 可取消。[通信清理](../MPS.Apps/AppManager.cs#L162) 与 [OnExit](../MPS.Apps/App.xaml.cs#L150) 的 ViewModel 清理分开跟读。
+
+### 第一组 · 四题待答（100 分）
+
+请集中作答。第一、三题为模拟代码，第二、四题按上述源码判断。假设没有额外异常。
+
+**一、重复加载（20 分）** 同一窗口的字段 _log 初始为空，FileLog 为类，Flush 是实例方法，只记录调用。连续三次进入以下方法体，DataContext 依次为 FileLog 对象 L、null、字符串。
+
+```csharp
+if (DataContext is FileLog current)
+    _log = current;
+_log?.Flush();
+```
+
+逐次写出字段的值及是否调用（12 分）。用两行改成仅使用当前有效对象，失败时清空字段（8 分）。
+
+**二、启动判断（25 分）** 两次独立启动。甲的同名进程数为 2。乙的同名进程数为 1，创建全局互斥量时 createdNew 为 false。两次都已进入 CreateShell。分别写出命中条件、StartupGuard 返回值、能否执行 Resolve 以及进程最终停在哪一行（各 10 分）。这两次启动是否已执行 InitializeBeforeStartup（5 分）？
+
+**三、后台任务（25 分）** 模拟 UI 方法如下。Mark 立即记录一个字母，允许并发调用，记录顺序可靠。两个任务都正常完成。
+
+```csharp
+Mark("A");
+_ = Task.Run(() => { Mark("B"); Mark("C"); });
+Mark("D");
+_ = Task.Run(() => Mark("E"));
+```
+
+哪些字母在 UI 线程记录（5 分）？分别判断 A D E B C、A B D C E、A C B D E 能否出现，并说明理由（各 5 分）。MPS 哪两个入口的后台任务都会调用 AppManager.GetInstance()（5 分）？
+
+**四、退出排查（30 分）** 假设初始 ConfirmedExit 和 IsShuttingDown 均为 false。先按 Alt+F4 选择“否”，同一窗口稍后已登录用户点击退出按钮并确认，Dispatcher 正常执行。第一次 e.Cancel 与通信清理情况如何（8 分）？第二次按顺序写出设置标志、投递回调、请求停止通信、调用应用 Shutdown，并解释为何不重复询问（12 分）。OnExit 何时能调用 StopAutoLogoutTimer？只看到 _cancelToken.Cancel() 能否证明所有轮询已结束（10 分）？
+
+<a name="d04-review"></a>
+
 ## 第 4 课 · Prism 依赖注入
+
+### 第 4 课课后练习批改 · 74/100
+
+| 小题 | 得分 | 依据 |
+|---|---:|---|
+| 1.1、1.2 | 10+10 | log.Write() 可编译，copy 是 ILog，无法直接调用具体类的 Flush。 |
+| 1.3、1.4 | 8+8 | 转换和模式匹配思路正确。统一 fileLog 的大小写，方法名为 Flush。空条件调用写 ?.Flush()。 |
+| 2.1 | 15/15 | 第一次匹配 B，字段指向 B，打印“新参数页面”。 |
+| 2.2 | 8/15 | 第二次条件为假。答卷同时给出 null 和 B，未明确最终输出。字段仍是 B，再次打印“新参数页面”。 |
+| 2.3 | 11/20 | as 和 ?. 的选择正确，须给现有字段 _panel 赋值并通过同一字段调用。_panelVM 未声明，PanelVM 是类型。 |
+| 2.4 | 4/10 | 识别出跳过赋值。原代码的 B 非空，Refresh 确实执行了。只写日志不能清空旧值。 |
+
+两次 Loaded 共用同一窗口字段。独立 C# 示例验证了从 B 切换到字符串后原逻辑仍刷新 B。修正为 `_panel = DataContext as PanelVM;` 再执行 `_panel?.Refresh();`，类型不匹配或为空时字段清空，不调用。第四课仍为已完成。将字段追踪并入第五课第一题。
 
 ### 第四组批改 · 85/100 · 第 4 课完成
 
@@ -37,9 +89,9 @@ _vm?.InitializeNavigation();
 
 独立 C# 示例验证了切换到 B 时只调用 B，空值和不兼容类型均清空字段且跳过调用。未运行 MPS。对照[实际构造函数和 Loaded](../MPS.Apps/Views/Layout/MainView.xaml.cs#L19)，原项目在构造时取值。
 
-### 第 4 课课后练习 · 两题待答（100 分）
+### 第 4 课课后练习 · 已批改（100 分）
 
-集中批改后接第 5 课。以下代码均为模拟示例，按普通 C# 规则判断，无扩展方法。
+以下代码均为模拟示例，按普通 C# 规则判断，无扩展方法。
 
 **一（40 分）** 假设有以下类型和局部变量。
 
@@ -271,7 +323,8 @@ Console.WriteLine(object.ReferenceEquals(a, b));
 | 1　解决方案、引用和分层 | 86 → 81 | 已完成 |
 | 2　WPF 启动和 Prism | 76 → 95 → 100 → 90 | 已完成 |
 | 3　单例、业务对象和集合 | 84 → 82 → 83 → 84 | 已完成 |
-| 4　Prism 依赖注入 | 78 → 63 → 91 → 85 | 已完成 · [课后两题待答](#next) |
+| 4　Prism 依赖注入 | 78 → 63 → 91 → 85 | 已完成 · [课后 74 分](#d04-review) |
+| 5　启动与退出顺序 | — | [第一组四题待答](#next) |
 
 - **第 1 课**　能区分项目引用、命名空间与部署依赖，练过把条码校验从界面里分离出来。
 - **第 2 课**　跟读过生成的 `Main()`、`App.OnStartup`、`StartupGuard` 和主窗口创建。第 4 天已学习容器如何提供构造参数。
