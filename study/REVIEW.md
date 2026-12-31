@@ -506,7 +506,7 @@ plc.Ip = "192.168.1.88";
 - `var a = container.Resolve<IReader>();` 的编译时类型是 IReader。容器提供的实例可以是 Reader。var 与弱引用无关。
 - `vm = DataContext as StationVM;` 只在执行时读取一次。若当时为空，之后给 DataContext 赋值不会更新 vm。调试时在赋值后及 Loaded 调用前对照两个值。若要使用加载时的上下文，可在 Loaded 中写 `if (DataContext is StationVM current) current.Start();`。
 
-[第四课练习](PROGRESS.md#next)
+[第四课练习](PROGRESS.md#d04-review)
 
 ### 第 4 课 · as 与 is
 
@@ -518,4 +518,9 @@ plc.Ip = "192.168.1.88";
 - 接口变量能否直接调用方法，先查接口声明。实际对象有额外方法时，可以用 `if (s is Scanner device) device.Calibrate();`。
 - DataContext 是属性。模拟加载时要求无效上下文清空旧字段，使用 `_vm = DataContext as MainViewModel;`，再调用 `_vm?.InitializeNavigation();`。转换失败时赋值仍发生。不要写 `dc? as`。
 
-[第四组批改与课后练习](PROGRESS.md#next)
+[第四组批改与课后练习](PROGRESS.md#d04-review)
+
+
+### 第 4 课课后 · 跳过赋值时字段保留什么值？
+
+同一窗口第二次加载时，从上次结束的字段值开始推演。若 `if (DataContext is PanelVM current)` 不成立，块中的赋值不执行，原来指向 B 的字段仍指向 B。后面的 `_panel?.Refresh();` 仍会刷新 B。仅增加日志不会清掉 B。给现有字段赋值并通过同一字段调用，注意区分类名 PanelVM 与字段名 _panel。
