@@ -1,20 +1,77 @@
 # MPS 学习进度
 
-**第 1 周 · 第 5 课进行中**　｜　已完成 4 / 40 天（10%）
+**第 2 周 · 第 6 课进行中**　｜　已完成 5 / 40 天（12.5%）
 
 > **新窗口请沿用整组教学。** 先用简体中文讲清原理和 MPS 项目代码，再在同一条回复里发完多道大题和相关小问。等我集中回答后，统一批改、评分，结合多题证据分析薄弱点，针对性补讲并给出一组变式题。讲解中间不用停下来等我逐个回答。手机和电脑都按这个节奏进行。
 
 > **每轮主动同步。** 先读 GitHub 上的最新进度，回复前将本轮 MPS 学习变化按[同步说明](TEACHING.md#sync)写回学习文档。保留其他窗口的更新，只记学习摘要，不上传聊天原文。核对后给出提交链接。无变化或写入失败时如实说明。
 
-**[继续作答 · 第 5 课第三组](#next)**　｜　[详细教学方式](TEACHING.md)
+**[继续作答 · 第 6 课第一组](#next)**　｜　[详细教学方式](TEACHING.md)
 
-第四课课后练习 74 分，已批改补讲。第五课 79 → 86 分。字段追踪和关窗防重已掌握，已补讲方法返回与显式应用退出。第三组两题待集中作答。
+第一周已完成。第五课 79 → 86 → 98 分。第六课已讲主窗口布局、共享样式和命令入口，第一组四题待集中作答。
 
 [40 天清单](PLAN.md) · [检验与批改记录](D03-TESTS.md) · [集合复习](REVIEW.md#collections) · [手机使用说明](../README.md)
 
 <a name="next"></a>
 
+## 第 6 课 · 读懂主窗口布局
+
+- [MainView.xaml 第 32 行](../MPS.Apps/Views/Layout/MainView.xaml#L32) 的根 Grid 分三行，80、1*、55。按可用空间计算，单位为 DIP。标题栏在第 0 行，内层 Grid 四列依次为 Auto、*、Auto、Auto。第 3 列的横向 StackPanel 内含退出按钮，见[第 115–161 行](../MPS.Apps/Views/Layout/MainView.xaml#L115)。
+- [中间第 1 行](../MPS.Apps/Views/Layout/MainView.xaml#L166) 是 DrawerHost。左侧菜单由 MenuItems 提供数据，IsMenuOpen 控制开合，ContentRegion 显示页面。第 2 行为 [StatusBar](../MPS.Apps/Views/Layout/MainView.xaml#L187)。菜单键的[命令](../MPS.Apps/ViewModels/Layout/MainViewModel.cs#L117)直接设置 true。
+- [App.xaml](../MPS.Apps/App.xaml#L7) 合并应用级主题资源，[MainView.xaml](../MPS.Apps/Views/Layout/MainView.xaml#L23) 还合并窗口级资源。Style 控制外观，Command 决定动作。已用模拟高度及独立 WPF 网格核对行高。未启动现场程序。
+
+### 第一组 · 四题待答（100 分）
+
+题目中的尺寸为模拟值，单位 DIP。可用空间充足，忽略边框、额外边距及最小尺寸限制。代码为节选或教学简化。
+
+**一、画出主窗口（20 分）** 根 Grid 三行定义为 `Height="80"`、`<RowDefinition/>`、`Height="55"`。可用高度从 835 改为 935。写出两次各行高度并说明哪行变化（10 分）。用三行文字画出窗口，标明行号，放入标题栏、左侧抽屉菜单、ContentRegion 和状态栏（10 分）。
+
+**二、倒计时与标题（25 分）** 标题栏列宽为 Auto、*、Auto、Auto。可用宽度 1340，第 0 列占 230，第 3 列占 340。第 2 列仅有倒计时，显示时占 170，Collapsed 时占 0。两种情况下标题列各有多宽（10 分）？第 3 列起点是否移动（5 分）？标题在第 1 列水平居中，倒计时收起后标题中心往哪边移动多少（10 分）？
+
+**三、按钮与菜单（30 分）** 以下两按钮位于标题栏第 0 列的横向 StackPanel 中。
+
+```xml
+<Button Style="{StaticResource MaterialDesignIconButton}" Command="{Binding ToggleMenuCommand}" />
+<Button Style="{StaticResource MaterialDesignIconButton}" Command="{Binding HomeCommand}" />
+```
+
+[MainViewModel.cs](../MPS.Apps/ViewModels/Layout/MainViewModel.cs#L117) 节选：
+
+```csharp
+ToggleMenuCommand = new DelegateCommand(() => IsMenuOpen = true);
+HomeCommand = new DelegateCommand(NavigateToHome);
+```
+
+已知 NavigateToHome 会将 IsMenuOpen 设为 false，初始为 false。只按给出的逻辑依次执行菜单、菜单、首页命令，写出每次执行后该属性的值（12 分）。两个按钮能共用样式但执行不同动作的原因是什么（8 分）？若想把第二个按钮放入标题栏第 3 列已有的按钮组，只给它写 Grid.Column="3" 是否足够，如何调整层级（10 分）？
+
+**四、从按钮追到退出（25 分）** 独立模拟，两个无从属关系的窗口都开着，OnLastWindowClose，ConfirmedExit 初始为 false，Dispatcher 正常运行。标题栏退出按钮已绑定如下方法，无其他处理。
+
+```csharp
+void ExitClick(bool ok)
+{
+    if (!ok) return;
+    App.ConfirmedExit = true;
+    Application.Current.Dispatcher.BeginInvoke(
+        new Action(() => Application.Current.MainWindow.Close()));
+}
+```
+
+第一次传 false，第二次传 true。第一次会触发主窗口 Closing 吗（5 分）？第二次刚进入主窗口 Closing 时标志是什么值，依据哪一行（8 分）？允许主窗口关闭后工具窗与应用的状态如何（6 分）？若确认后要退出整个应用，应将回调里的关闭语句改为什么（6 分）？
+
+<a name="d05-review"></a>
+
 ## 第 5 课 · 启动与退出顺序
+
+### 第三组批改 · 98/100 · 第 5 课完成
+
+| 小题 | 得分 | 依据 |
+|---|---:|---|
+| 1.1 | 20/20 | 在线时输出“检查、读取、结束”，只执行 R2。Read 自然到达方法末尾。 |
+| 1.2 | 20/20 | 离线时输出“检查、离线、结束”。R1 结束 CanRead 并返回 false，R3 结束 Read，控制权回到 Start。void 方法的 return; 不提供返回值。 |
+| 2.1 | 29/30 | 只关闭主窗口，工具窗仍开，尚未 OnExit。停止一次。 |
+| 2.2 | 29/30 | 显式 Shutdown 关闭应用，工具窗随之关闭，OnExit 执行。停止一次。 |
+
+两种场景均明确答出了 Confirm 后为 true 及防止重复调用的理由。但同时给出 false，未将初始值与进入事件时的值明确分开，各扣 1 分。两次均先执行 Confirm 置位才进入 Closing。独立 C# 和 .NET Framework WPF 双窗口示例核对了顺序及结果，未启动 MPS。复习重点为在指定断点读状态、区分返回控制权与返回值。
 
 本轮已讲 App.OnStartup、CreateShell 的拦截分支、两个后台初始化入口和正常退出路径。分开记录“发起调用”和“工作完成”。源码阅读不代表现场验证。本轮未运行 MPS。
 
@@ -32,7 +89,7 @@
 
 **补讲**　每次遇到 return 先标出所属方法，再回到调用处。对照 [StartupGuard 和 CreateShell](../MPS.Apps/App.xaml.cs#L215)。[按钮确认](../MPS.Apps/ViewModels/Layout/MainViewModel.cs#L919)先设置标志再投递回调，[Closing](../MPS.Apps/Views/Layout/MainView.xaml.cs#L52) 提前返回只结束处理方法。OnLastWindowClose 决定何时自动退出，显式 [Application.Shutdown](https://learn.microsoft.com/zh-cn/dotnet/api/system.windows.application.shutdown?view=windowsdesktop-9.0) 可直接发起应用关闭。独立 C# 与双窗口 WPF 示例已核对输出和顺序，未运行 MPS 或连接设备。
 
-### 第三组 · 两题待答（100 分）
+### 第三组 · 已批改（100 分）
 
 **一、每个 return 结束谁（40 分）** 模拟代码，两次独立执行 Start(true) 和 Start(false)。
 
@@ -443,7 +500,8 @@ Console.WriteLine(object.ReferenceEquals(a, b));
 | 2　WPF 启动和 Prism | 76 → 95 → 100 → 90 | 已完成 |
 | 3　单例、业务对象和集合 | 84 → 82 → 83 → 84 | 已完成 |
 | 4　Prism 依赖注入 | 78 → 63 → 91 → 85 | 已完成 · [课后 74 分](#d04-review) |
-| 5　启动与退出顺序 | 79 → 86 | [第三组两题待答](#next) |
+| 5　启动与退出顺序 | 79 → 86 → 98 | [已完成](#d05-review) |
+| 6　读懂主窗口布局 | — | [第一组四题待答](#next) |
 
 - **第 1 课**　能区分项目引用、命名空间与部署依赖，练过把条码校验从界面里分离出来。
 - **第 2 课**　跟读过生成的 `Main()`、`App.OnStartup`、`StartupGuard` 和主窗口创建。第 4 天已学习容器如何提供构造参数。
