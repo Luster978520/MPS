@@ -524,3 +524,13 @@ plc.Ip = "192.168.1.88";
 ### 第 4 课课后 · 跳过赋值时字段保留什么值？
 
 同一窗口第二次加载时，从上次结束的字段值开始推演。若 `if (DataContext is PanelVM current)` 不成立，块中的赋值不执行，原来指向 B 的字段仍指向 B。后面的 `_panel?.Refresh();` 仍会刷新 B。仅增加日志不会清掉 B。给现有字段赋值并通过同一字段调用，注意区分类名 PanelVM 与字段名 _panel。
+
+
+## 第 5 课 · 关闭窗口时谁在调用谁？
+
+- 命令链为 [按钮绑定](../MPS.Apps/Views/Layout/MainView.xaml#L157) → [CloseCommand](../MPS.Apps/ViewModels/Layout/MainViewModel.cs#L120) → [CloseWindow](../MPS.Apps/ViewModels/Layout/MainViewModel.cs#L907)。确认后设置标志并交给 UI 队列，稍后先请求停通讯，再调用应用 Shutdown。主窗口 Closing 发现已确认就提前返回。
+- Alt+F4 直接触发 [Closing](../MPS.Apps/Views/Layout/MainView.xaml.cs#L50)。普通关窗时取消靠 e.Cancel，return 只结束处理方法。若采用默认 OnLastWindowClose，关闭最后一个窗口才触发隐式应用退出。
+- [停通讯](../MPS.Apps/App.xaml.cs#L177) 不调用 OnExit。独立 WPF 示例的调用栈为 ShutdownCallback → ShutdownImpl → DoShutdown → 重写的 OnExit。检查 [App.OnExit](../MPS.Apps/App.xaml.cs#L150) 时逐步看 MainWindow 和 DataContext 类型，方法入口命中不代表内部清理一定运行。
+- [PlcCommunication.Shutdown](../MPS.BusinessCore/PlcCommunication.cs#L74) 发出取消请求。两个循环在第 115、191 行检查标志。确认停止要看循环退出或任务完成的证据。
+
+[返回本轮复测](PROGRESS.md#next)
