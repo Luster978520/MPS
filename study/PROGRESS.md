@@ -6,9 +6,9 @@
 
 > **每轮主动同步。** 先读 GitHub 上的最新进度，回复前将本轮 MPS 学习变化按[同步说明](TEACHING.md#sync)写回学习文档。保留其他窗口的更新，只记学习摘要，不上传聊天原文。核对后给出提交链接。无变化或写入失败时如实说明。
 
-**[继续作答 · 第 5 课第二组](#next)**　｜　[详细教学方式](TEACHING.md)
+**[继续作答 · 第 5 课第三组](#next)**　｜　[详细教学方式](TEACHING.md)
 
-第四课课后练习 74 分，已批改补讲。第五课第一组 79 分。已补讲启动拦截、字段更新、退出命令与 Closing 的分工以及 WPF 调用 OnExit 的时机。第二组三题待集中作答。
+第四课课后练习 74 分，已批改补讲。第五课 79 → 86 分。字段追踪和关窗防重已掌握，已补讲方法返回与显式应用退出。第三组两题待集中作答。
 
 [40 天清单](PLAN.md) · [检验与批改记录](D03-TESTS.md) · [集合复习](REVIEW.md#collections) · [手机使用说明](../README.md)
 
@@ -21,6 +21,72 @@
 - [OnStartup](../MPS.Apps/App.xaml.cs#L57) 先初始化日志和协议等，调用基类进入 Prism，正常返回后应用日志配置、检查布局、发起预热。[CreateShell](../MPS.Apps/App.xaml.cs#L215) 调用 [StartupGuard](../MPS.Apps/App.xaml.cs#L451)，返回 true 时给出原因并结束进程。
 - [MainViewModel 构造函数](../MPS.Apps/ViewModels/Layout/MainViewModel.cs#L132) 发起 InitializeCoreAsync，它在 Task.Run 里连接数据库、初始化角色并取 AppManager。[预热任务](../MPS.Apps/App.xaml.cs#L131) 也会取 [AppManager 单例](../MPS.Apps/AppManager.cs#L23)。调度顺序不保证完成顺序。
 - [关闭按钮](../MPS.Apps/ViewModels/Layout/MainViewModel.cs#L907) 确认后排入 UI Dispatcher，先请求停止通信，再调用 Shutdown。[系统关闭入口](../MPS.Apps/Views/Layout/MainView.xaml.cs#L50) 可取消。[通信清理](../MPS.Apps/AppManager.cs#L162) 与 [OnExit](../MPS.Apps/App.xaml.cs#L150) 的 ViewModel 清理分开跟读。
+
+### 第二组批改 · 86/100
+
+| 题目 | 分项 | 结果与依据 |
+|---|---|---|
+| 一、字段与局部变量 | 10+10=20/20 | 两轮 _log 都指向 A。第一次由 B 调用，第二次无人调用。改写后给 _log 赋值并通过它安全调用，正确。 |
+| 二、从方法跟到调用者 | 13+12=25/30 | 两次 Block 都返回 true，分别打印“未就绪”“占用中”。甲已跟到 Run 的 if，乙停在 Block 内。真正结束 void Run 的是打印后的 return;。 |
+| 三、两种退出入口 | 20+11+10=41/50 | Alt+F4 与 OnExit 排查正确。按钮题顺序 6/8，防重解释 5/5，工具窗与应用结果 0/7。正确顺序 C→F→G→D→E→B→A。显式 Shutdown 会关闭工具窗口并退出应用。 |
+
+**补讲**　每次遇到 return 先标出所属方法，再回到调用处。对照 [StartupGuard 和 CreateShell](../MPS.Apps/App.xaml.cs#L215)。[按钮确认](../MPS.Apps/ViewModels/Layout/MainViewModel.cs#L919)先设置标志再投递回调，[Closing](../MPS.Apps/Views/Layout/MainView.xaml.cs#L52) 提前返回只结束处理方法。OnLastWindowClose 决定何时自动退出，显式 [Application.Shutdown](https://learn.microsoft.com/zh-cn/dotnet/api/system.windows.application.shutdown?view=windowsdesktop-9.0) 可直接发起应用关闭。独立 C# 与双窗口 WPF 示例已核对输出和顺序，未运行 MPS 或连接设备。
+
+### 第三组 · 两题待答（100 分）
+
+**一、每个 return 结束谁（40 分）** 模拟代码，两次独立执行 Start(true) 和 Start(false)。
+
+```csharp
+bool CanRead(bool online)
+{
+    Console.WriteLine("检查");
+    if (!online) return false;  // R1
+    return true;                // R2
+}
+
+void Read(bool online)
+{
+    if (!CanRead(online))
+    {
+        Console.WriteLine("离线");
+        return;                 // R3
+    }
+    Console.WriteLine("读取");
+}
+
+void Start(bool online)
+{
+    Read(online);
+    Console.WriteLine("结束");
+}
+```
+
+每次分别写出完整输出顺序（10 分）、执行了哪些编号的 return、每次结束哪个方法以及控制权回到哪里（10 分）。
+
+**二、只换一行关闭代码（60 分）** 独立模拟两次。主窗口和独立工具窗口都开着，工具窗口没有 Owner，没有额外关闭逻辑。使用 OnLastWindowClose，两个标志初始均为 false。主窗口已订阅下面的 Closing 事件处理方法。UI 线程执行 Confirm()，Dispatcher 正常处理队列，无其他操作。Stop() 只记一次调用。
+
+```csharp
+void Confirm()
+{
+    App.ConfirmedExit = true;
+    Application.Current.Dispatcher.BeginInvoke(new Action(() =>
+    {
+        Stop();
+        // 在此处插入甲或乙
+    }));
+}
+
+void MainWindow_Closing(object sender, CancelEventArgs e)
+{
+    if (App.ConfirmedExit || App.IsShuttingDown) return;
+    Stop();
+}
+```
+
+- 甲插入 `Application.Current.MainWindow.Close();`
+- 乙插入 `Application.Current.Shutdown();`
+
+每次分别回答（各 30 分）：进入主窗口 Closing 时 ConfirmedExit 的值及 Stop() 总次数（10 分），队列处理完毕后工具窗口与应用的状态、OnExit 是否已执行（10 分），Closing 内的 return 结束了什么、两种关闭调用各自影响谁（10 分）。
 
 ### 第一组批改 · 79/100
 
@@ -35,7 +101,7 @@
 
 [StopBackgroundBeforeShutdown](../MPS.Apps/App.xaml.cs#L177) 不调用 OnExit。WPF 收到显式 Shutdown 或满足 [ShutdownMode](https://learn.microsoft.com/zh-cn/dotnet/api/system.windows.application.shutdownmode?view=windowsdesktop-9.0) 条件后，在退出流程回调 App.OnExit。独立单窗口 WPF 示例以计数代替通讯，模拟按钮确认、普通关闭确认、先取消后按钮确认均合计调用一次。只 return 不取消时窗口仍关闭。示例进入 OnExit 时 MainWindow 已为空，故不能假定 [MPS 第 160 行](../MPS.Apps/App.xaml.cs#L154) 必然命中。未启动 MPS 或连接设备。
 
-### 第二组 · 三题待答（100 分）
+### 第二组 · 已批改（100 分）
 
 **一、更新字段（20 分）** 同一个窗口中，字段 `private FileLog _log;` 已指向 A。FileLog 是类，有实例方法 Flush()，只记录调用。以下代码运行两次，DataContext 依次为 FileLog 对象 B 和 null。
 
@@ -377,7 +443,7 @@ Console.WriteLine(object.ReferenceEquals(a, b));
 | 2　WPF 启动和 Prism | 76 → 95 → 100 → 90 | 已完成 |
 | 3　单例、业务对象和集合 | 84 → 82 → 83 → 84 | 已完成 |
 | 4　Prism 依赖注入 | 78 → 63 → 91 → 85 | 已完成 · [课后 74 分](#d04-review) |
-| 5　启动与退出顺序 | 79 | [第二组三题待答](#next) |
+| 5　启动与退出顺序 | 79 → 86 | [第三组两题待答](#next) |
 
 - **第 1 课**　能区分项目引用、命名空间与部署依赖，练过把条码校验从界面里分离出来。
 - **第 2 课**　跟读过生成的 `Main()`、`App.OnStartup`、`StartupGuard` 和主窗口创建。第 4 天已学习容器如何提供构造参数。
