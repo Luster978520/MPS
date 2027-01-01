@@ -534,3 +534,10 @@ plc.Ip = "192.168.1.88";
 - [PlcCommunication.Shutdown](../MPS.BusinessCore/PlcCommunication.cs#L74) 发出取消请求。两个循环在第 115、191 行检查标志。确认停止要看循环退出或任务完成的证据。
 
 [返回本轮复测](PROGRESS.md#next)
+
+### 第 5 课 · return 之后还执行什么？
+
+- `Block` 里的 `return true;` 把布尔值交还给 `Run` 的 if。打印 msg 之后的 `return;` 才结束 Run，调用者还能继续执行。可在调用前、打印处和调用结束后的下一行设置断点。
+- [CloseWindow](../MPS.Apps/ViewModels/Layout/MainViewModel.cs#L919) 先置位再投递。[Closing](../MPS.Apps/Views/Layout/MainView.xaml.cs#L52) 提前 return 只跳过本处理方法剩余的代码。OnLastWindowClose 控制隐式退出时机。显式 Shutdown 发起整个应用的关闭。
+
+[第三组变式题](PROGRESS.md#next)
