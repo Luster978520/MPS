@@ -37,7 +37,7 @@
   - [x] 完成第 7 行组名改为 OP60 的变式练习，复查集合数量和对象关系。
   - [x] 结合 IPlcInProcess、PlcInProgressBase 和两个具体业务类，解释同一句 Execute(group) 如何进入不同实现。
 - [x] **第 4 天　用 Prism 创建主窗口**　[已完成 · 78 → 63 → 91 → 85 分，课后 74 分](PROGRESS.md#d04-review)　写出 MainView 需要的构造参数，对照 RegisterTypes 和 Resolve 解释容器如何提供依赖。（App.xaml.cs · MainView.xaml.cs）
-- [ ] **第 5 天　复盘启动与退出顺序**　[进行中 · 79 → 86 分，第三组两题待答](PROGRESS.md#next)　分两列标出 UI 线程与后台任务。再找出重复启动时的返回点、退出时的通信清理位置。（App.xaml.cs · MainViewModel.cs）
+- [x] **第 5 天　复盘启动与退出顺序**　[已完成 · 79 → 86 → 98 分](PROGRESS.md#d05-review)　分两列标出 UI 线程与后台任务。再找出重复启动时的返回点、退出时的通信清理位置。（App.xaml.cs · MainViewModel.cs）
 
 <a name="week2"></a>
 
@@ -45,7 +45,7 @@
 
 开发文档第 12–14 章
 
-- [ ] **第 6 天　读懂主窗口布局**　用草图标出菜单、内容区和状态栏，在 XAML 里找到对应的 Grid 和共享样式。（MainView.xaml · App.xaml）
+- [ ] **第 6 天　读懂主窗口布局**　[进行中 · 第一组四题待答](PROGRESS.md#next)　用草图标出菜单、内容区和状态栏，在 XAML 里找到对应的 Grid 和共享样式。（MainView.xaml · App.xaml）
 - [ ] **第 7 天　追踪数据绑定**　挑一个显示值，从 Binding 反查 DataContext、ViewModel 属性和最初赋值的位置。（MainView.xaml · MainViewModel.cs）
 - [ ] **第 8 天　让属性变化显示在界面上**　在练习项目中使用 SetProperty 更新结果文字，比较触发和省略属性通知时的现象。（BindableBase · SetProperty）
 - [ ] **第 9 天　用命令校验条码**　把按钮绑定到 DelegateCommand，传入字符串，分别测试空白和有效条码。（ICommand · DelegateCommand）
