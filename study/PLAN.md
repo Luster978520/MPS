@@ -37,7 +37,7 @@
   - [x] 完成第 7 行组名改为 OP60 的变式练习，复查集合数量和对象关系。
   - [x] 结合 IPlcInProcess、PlcInProgressBase 和两个具体业务类，解释同一句 Execute(group) 如何进入不同实现。
 - [x] **第 4 天　用 Prism 创建主窗口**　[已完成 · 78 → 63 → 91 → 85 分，课后 74 分](PROGRESS.md#d04-review)　写出 MainView 需要的构造参数，对照 RegisterTypes 和 Resolve 解释容器如何提供依赖。（App.xaml.cs · MainView.xaml.cs）
-- [ ] **第 5 天　复盘启动与退出顺序**　[进行中 · 第一组 79 分，第二组三题待答](PROGRESS.md#next)　分两列标出 UI 线程与后台任务。再找出重复启动时的返回点、退出时的通信清理位置。（App.xaml.cs · MainViewModel.cs）
+- [ ] **第 5 天　复盘启动与退出顺序**　[进行中 · 79 → 86 分，第三组两题待答](PROGRESS.md#next)　分两列标出 UI 线程与后台任务。再找出重复启动时的返回点、退出时的通信清理位置。（App.xaml.cs · MainViewModel.cs）
 
 <a name="week2"></a>
 
