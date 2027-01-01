@@ -533,11 +533,17 @@ plc.Ip = "192.168.1.88";
 - [停通讯](../MPS.Apps/App.xaml.cs#L177) 不调用 OnExit。独立 WPF 示例的调用栈为 ShutdownCallback → ShutdownImpl → DoShutdown → 重写的 OnExit。检查 [App.OnExit](../MPS.Apps/App.xaml.cs#L150) 时逐步看 MainWindow 和 DataContext 类型，方法入口命中不代表内部清理一定运行。
 - [PlcCommunication.Shutdown](../MPS.BusinessCore/PlcCommunication.cs#L74) 发出取消请求。两个循环在第 115、191 行检查标志。确认停止要看循环退出或任务完成的证据。
 
-[返回本轮复测](PROGRESS.md#next)
+[第五课复测](PROGRESS.md#d05-review)
 
 ### 第 5 课 · return 之后还执行什么？
 
 - `Block` 里的 `return true;` 把布尔值交还给 `Run` 的 if。打印 msg 之后的 `return;` 才结束 Run，调用者还能继续执行。可在调用前、打印处和调用结束后的下一行设置断点。
 - [CloseWindow](../MPS.Apps/ViewModels/Layout/MainViewModel.cs#L919) 先置位再投递。[Closing](../MPS.Apps/Views/Layout/MainView.xaml.cs#L52) 提前 return 只跳过本处理方法剩余的代码。OnLastWindowClose 控制隐式退出时机。显式 Shutdown 发起整个应用的关闭。
 
-[第三组变式题](PROGRESS.md#next)
+[第五课第三组](PROGRESS.md#d05-review)
+
+### 第 5 课 · 断点处看最后一次赋值
+
+`return false;` 结束布尔方法并提供一个值。void 方法的 `return;` 只交还控制权。判断事件入口的字段值时，先看此前实际执行过的赋值。模拟 Confirm 先置位，再排入关闭操作，因此两种路径进入 Closing 时 ConfirmedExit 都是 true。窗口 Close 与应用 Shutdown 作用范围不同。
+
+[下一课 · 主窗口布局](PROGRESS.md#next)
